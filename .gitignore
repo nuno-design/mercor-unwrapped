@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.backups/
+.artifacts/
+.DS_Store
+*.log
+.vercel/
+.env
+.env.*
+!.env.example
+*.blend1

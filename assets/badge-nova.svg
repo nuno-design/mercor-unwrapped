@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="face" x1="18" y1="9" x2="43" y2="49" gradientUnits="userSpaceOnUse"><stop stop-color="#FBFBFD"/><stop offset=".5" stop-color="#E4E3FF"/><stop offset="1" stop-color="#A5A7F6"/></linearGradient>
+    <linearGradient id="edge" x1="19" y1="18" x2="47" y2="50" gradientUnits="userSpaceOnUse"><stop stop-color="#BBB7F7"/><stop offset="1" stop-color="#6565FA"/></linearGradient>
+    <linearGradient id="facet" x1="28" y1="23" x2="41" y2="46" gradientUnits="userSpaceOnUse"><stop stop-color="#B7B4FA"/><stop offset="1" stop-color="#8382EC"/></linearGradient>
+    <filter id="shadow" x="8" y="47" width="52" height="17" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="2.4"/></filter>
+  </defs>
+  <ellipse cx="34" cy="55" rx="19" ry="3" fill="#8382FC" opacity=".18" filter="url(#shadow)"/>
+  <path d="M30 6 37 23 53 30 37 38 30 54 23 38 8 30 23 23Z" transform="translate(4 3)" fill="url(#edge)" stroke="#9A9CF7" stroke-width=".6" stroke-linejoin="round"/>
+  <path d="M30 6 37 23 53 30 37 38 30 54 23 38 8 30 23 23Z" fill="url(#face)" stroke="#E1E0FB" stroke-width=".8" stroke-linejoin="round"/>
+  <path d="M30 6 30 30 8 30 23 23Z" fill="#FBFBFD"/>
+  <path d="M30 30 37 23 53 30 37 38 30 54Z" fill="url(#facet)"/>
+  <path d="M30 30 23 38 30 54Z" fill="#D2D6FF"/>
+  <path d="M30 6 30 30 53 30M8 30 30 30 30 54" stroke="white" stroke-opacity=".65" stroke-width=".7" stroke-linejoin="round"/>
+</svg>

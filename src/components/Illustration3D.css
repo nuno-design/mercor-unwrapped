@@ -1,0 +1,13 @@
+.illustration-3d { position: relative; aspect-ratio: 1; pointer-events: none; border-radius: 18px; -webkit-tap-highlight-color: transparent; touch-action: pan-y; }
+.illustration-3d--ready { pointer-events: auto; }
+.illustration-3d:focus { outline: none; }
+.illustration-3d:focus-visible { outline: 1px solid #4f39f6; outline-offset: 6px; }
+.illustration-3d__fallback { display: block; width: 100%; height: 100%; object-fit: contain; }
+.illustration-3d__canvas { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.illustration-3d__canvas canvas { display: block; width: 100%; height: 100%; }
+.illustration-3d__fallback, .illustration-3d__canvas { transition: opacity 250ms ease; }
+.illustration-3d--ready .illustration-3d__fallback { opacity: 0; }
+.illustration-3d--ready .illustration-3d__canvas { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .illustration-3d__fallback, .illustration-3d__canvas { transition: none; }
+}

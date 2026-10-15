@@ -1,0 +1,64 @@
+.folded-letter {
+  position: absolute;
+  top: clamp(650px, 46vw, 888px);
+  left: 0;
+  right: 0;
+  z-index: 2;
+  width: min(380px, calc(100vw - 40px));
+  margin-inline: auto;
+  isolation: isolate;
+  /* Follow the rendered paper's alpha, including the swinging folds. Keep one
+     constant filter so scrolling never changes the blur radius or strength. */
+  filter: drop-shadow(0 16px 18px rgb(20 12 80 / .24));
+}
+.hero.report-cover.cover-parallax {
+  height: var(--cover-scroll-height);
+}
+.report-cover.cover-parallax .hero-content {
+  will-change: transform;
+}
+.cover-parallax .folded-letter { will-change: transform; }
+.folded-letter .letter-card {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  margin: 0;
+  box-shadow: none;
+  background-color: #ffffff;
+  background-image: url('../../assets/site-grain.svg');
+  background-repeat: repeat;
+  background-size: 300px 300px;
+}
+.letter-canvas {
+  position: absolute;
+  inset: -30%;
+  pointer-events: none;
+  visibility: hidden;
+}
+.letter-canvas canvas { display: block; width: 100%; height: 100%; }
+.fold-pending .letter-card { opacity: 0; }
+.fold-ready .letter-card { opacity: 0; }
+.fold-ready .letter-canvas { visibility: visible; }
+/* Fade selectable text over the opaque, flat canvas so raster sharpness does
+   not pop. Keep the paper underneath opaque throughout the handoff. */
+.fold-ready.fold-open .letter-card { opacity: 1; transition: opacity 140ms linear; }
+.fold-ready.fold-open .letter-canvas { visibility: hidden; transition: visibility 0s 140ms; }
+.folded-letter .letter-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom,
+    transparent 33.1%, rgba(65, 54, 35, .045) 33.33%, rgba(255,255,255,.5) 33.6%, transparent 34%,
+    transparent 66.4%, rgba(65, 54, 35, .045) 66.66%, rgba(255,255,255,.5) 66.9%, transparent 67.2%);
+}
+@media (max-width: 760px) {
+  .folded-letter { top: 440px; }
+}
+@media (max-width: 375px) {
+  .folded-letter { top: 420px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .folded-letter .letter-card { opacity: 1; }
+  .letter-canvas { display: none; }
+}

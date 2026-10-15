@@ -1,0 +1,7 @@
+.git
+.backups
+.artifacts
+node_modules
+dist
+assets/models/*.blend
+assets/models/*.blend1
