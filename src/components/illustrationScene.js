@@ -155,7 +155,7 @@ export function createIllustrationScene(mount, { modelUrl, kind, onReady, onErro
       group.rotation.set(0, 0, rotationZ);
       const age = clock - activatedAt;
       const hoverAge = activatedAt >= 0 ? age % 3.6 : -1;
-      mechanisms?.update({ engagement: motion ? Math.max(hoverAmount, calm ? 0 : .12 * (1 - Math.cos(phase))) : 0, activity: hoverAmount, x: steering.x.x, y: steering.y.x, age: hoverAge, calm });
+      mechanisms?.update({ engagement: motion ? Math.max(hoverAmount, calm ? 0 : .12 * (1 - Math.cos(phase))) : 0, activity: hoverAmount, engaged, delta, x: steering.x.x, y: steering.y.x, age: hoverAge, calm });
       renderer.render(scene, camera);
       if (firstRender) { firstRender = false; onReady(); }
     }

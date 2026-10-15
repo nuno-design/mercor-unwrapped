@@ -5,7 +5,7 @@ import { smooth } from '../lib/anatomy/motion.js';
 const pulse = (age, rise, fall) => smooth(0, rise, age) * (1 - smooth(rise, rise + fall, age));
 
 /** Anatomy's object-led motion, applied to the approved Figma/Blender parts.
- * Coin: lift and settle toward its slot. Dashboard: raised chart and keys.
+ * Coin: lift, turn and settle toward its slot. Dashboard: raised chart and keys.
  * Processor: lift its lid for inspection. Referrals: browse individual cards.
  * Laptop: steer the cursor and depress actual keys. Case: hinged flap/handle.
  * Growth: extend the chart columns upward from their bases. No report values change.
@@ -35,8 +35,22 @@ export function bindIllustrationMechanisms(model, kind) {
 
   // Dimensions are the source vector's world units (100 units = 1 Three unit).
   if (kind === 'piggy-bank') {
+    let turnProgress = 1;
+    let wasEngaged = false;
     actor('coin', n => n.startsWith('Coin '), (g, s, v) => {
       g.position.y += s * 24 - v.tap * 12;
+      // Finish one full turn even on an early exit; never rewind on mouseleave.
+      if (v.calm) turnProgress = 1;
+      else {
+        if (v.engaged && !wasEngaged && turnProgress === 1) turnProgress = 0;
+        turnProgress = Math.min(1, turnProgress + v.delta / 1.4);
+      }
+      wasEngaged = v.engaged;
+      // Quintic easing brings angular velocity and acceleration to zero at
+      // both ends. Blender's upright Z axis is Y in the exported model.
+      const t = turnProgress;
+      const turn = t * t * t * (t * (t * 6 - 15) + 10);
+      g.rotation.y = turn * Math.PI * 2;
       g.rotation.z = s * v.x * .025;
     });
   } else if (kind === 'work-activity') {
@@ -83,8 +97,8 @@ export function bindIllustrationMechanisms(model, kind) {
 
   return {
     count: actors.length,
-    update({ engagement, activity = engagement, x, y, age, calm }) {
-      const values = { x, y, activity, age: calm ? -1 : age, tap: calm ? 0 : pulse(age, .32, .68) * activity };
+    update({ engagement, activity = engagement, engaged = activity > .5, delta = 0, x, y, age, calm }) {
+      const values = { x, y, activity, engaged, delta, calm, age: calm ? -1 : age, tap: calm ? 0 : pulse(age, .32, .68) * activity };
       for (const a of actors) {
         a.group.position.copy(a.pivot); a.group.rotation.set(0, 0, 0);
         a.group.scale.set(1, 1, 1);
