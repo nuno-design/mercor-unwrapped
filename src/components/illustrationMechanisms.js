@@ -8,7 +8,7 @@ const pulse = (age, rise, fall) => smooth(0, rise, age) * (1 - smooth(rise, rise
  * Coin: lift and settle toward its slot. Dashboard: raised chart and keys.
  * Processor: lift its lid for inspection. Referrals: browse individual cards.
  * Laptop: steer the cursor and depress actual keys. Case: hinged flap/handle.
- * Growth: lift and turn the achievement medallion. No report values change.
+ * Growth: extend the chart columns upward from their bases. No report values change.
  */
 export function bindIllustrationMechanisms(model, kind) {
   const root = model.children[0];
@@ -73,9 +73,11 @@ export function bindIllustrationMechanisms(model, kind) {
     actor('handle', n => n.startsWith('Handle painted') || n.startsWith('Handle rear'), (g, s, v) => { g.rotation.x = -.20 * s - .05 * v.tap; }, 'bottom');
     actor('flap', n => /^(Rounded flap|Front clasp)/.test(n), (g, s, v) => { g.rotation.x = -.12 * s - .05 * v.tap; }, 'top');
   } else if (kind === 'growth') {
-    actor('achievement', n => /^(Achievement medal|Raised checkmark)/.test(n), (g, s, v) => {
-      g.position.y += s * 18 + v.tap * 8;
-      g.rotation.z = s * v.x * .025;
+    ['First column', 'Second column', 'Third column'].forEach((part, i) => {
+      const growth = [.30, .40, .55][i];
+      actor(part, n => n.startsWith(`${part} `), (g, s) => {
+        g.scale.y = 1 + s * growth;
+      }, 'bottom');
     });
   }
 
@@ -85,6 +87,7 @@ export function bindIllustrationMechanisms(model, kind) {
       const values = { x, y, activity, age: calm ? -1 : age, tap: calm ? 0 : pulse(age, .32, .68) * activity };
       for (const a of actors) {
         a.group.position.copy(a.pivot); a.group.rotation.set(0, 0, 0);
+        a.group.scale.set(1, 1, 1);
         a.pose(a.group, engagement, values);
       }
     },
