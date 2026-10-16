@@ -1,0 +1,153 @@
+.closing-section {
+  color: #080d1c;
+  font-family: var(--content-font);
+  text-align: center;
+  background: linear-gradient(180deg,
+    #fff 0%, #fff 48%, #f7f6ff 55%, #e0ddff 63%,
+    #b6b2fc 71%, #8881fb 79%, #5a54f6 86%, #352bb5 94%, #100055 100%);
+  scroll-margin-top: 36px;
+}
+.closing-inner {
+  width: min(100%, 1280px);
+  margin-inline: auto;
+  padding: 96px 32px 100px;
+}
+.closing-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(52px, 5.5vw, 80px);
+  font-weight: 400;
+  letter-spacing: -.045em;
+  line-height: .98;
+  text-wrap: balance;
+}
+.closing-caption {
+  width: fit-content;
+  max-width: 100%;
+  margin: 20px auto 30px;
+  font-size: 16px;
+  line-height: 1.35;
+  text-wrap: wrap;
+}
+.closing-caption-line { display: block; }
+.closing-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 11px 18px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  transition: background .25s ease, box-shadow .25s ease, transform .25s var(--ease);
+}
+.closing-button svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.closing-button--primary, .closing-button--secondary {
+  color: #fff;
+  background: var(--violet);
+  border-color: rgba(255, 255, 255, .2);
+  box-shadow: 0 2px 3px #2e1b7817, 0 4px 12px #4f39f610, inset 0 1px 0 #ffffff20;
+}
+.closing-button--primary:hover, .closing-button--secondary:hover { background: #4530e7; box-shadow: 0 4px 16px #4f39f626; transform: translateY(-2px); }
+.closing-button:active { transform: translateY(0); }
+.closing-button:focus-visible { outline: 2px solid var(--violet); outline-offset: 5px; }
+.closing-income {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: fit-content;
+  min-height: 32px;
+  margin: 8px auto 0;
+  font-size: 12px;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.closing-income input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.closing-checkbox {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border: 1px solid #928da8;
+  border-radius: 4px;
+  background: #fff;
+  transition: background .2s ease, border-color .2s ease;
+}
+.closing-checkbox svg { width: 12px; height: 12px; opacity: 0; color: #fff; }
+.closing-income input:checked + .closing-checkbox { background: var(--violet); border-color: var(--violet); }
+.closing-income input:checked + .closing-checkbox svg { opacity: 1; }
+.closing-income input:focus-visible + .closing-checkbox { outline: 2px solid var(--violet); outline-offset: 4px; }
+.closing-referral { margin-top: 120px; }
+.closing-referral-art {
+  display: block;
+  width: 264px;
+  max-width: 100%;
+  height: 176px;
+  margin: 0 auto -20px;
+  object-fit: contain;
+}
+.closing-referral h3 {
+  margin: 0 0 22px;
+  font-family: var(--content-font);
+  font-size: clamp(24px, 2.1vw, 30px);
+  font-weight: 400;
+  line-height: 1.28;
+  letter-spacing: -.02em;
+}
+.closing-note { margin: 240px auto 0; color: #fff; }
+.closing-mark { display: block; width: 84px; height: 74px; margin: 0 auto 24px; object-fit: contain; }
+.closing-note h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(136px, 14.5vw, 200px);
+  font-weight: 400;
+  line-height: .82;
+  letter-spacing: -.055em;
+}
+.closing-note h3 span { display: block; }
+.closing-note p {
+  width: fit-content;
+  max-width: 100%;
+  margin: 24px auto 0;
+  color: #fff;
+  font-size: 20px;
+  line-height: 1.3;
+  text-wrap: wrap;
+}
+.closing-note-line { display: block; }
+
+@media (max-width: 760px) {
+  .closing-section { scroll-margin-top: 60px; }
+  .closing-inner { padding: 80px 24px 76px; }
+  .closing-title { font-size: clamp(34px, 10.25vw, 62px); line-height: 1.02; }
+  .closing-caption { max-width: 38ch; margin: 20px auto 26px; line-height: 1.45; }
+  .closing-caption-line { display: inline; }
+  .closing-button { min-height: 44px; padding-inline: 18px; }
+  .closing-income { min-height: 36px; }
+  .closing-referral { margin-top: 96px; }
+  .closing-referral-art { width: 228px; height: 152px; }
+  .closing-referral h3 { font-size: clamp(21px, 5.4vw, 28px); line-height: 1.3; }
+  .closing-note { margin-top: 176px; }
+  .closing-mark { width: 66px; height: 59px; margin-bottom: 24px; }
+  .closing-note h3 { font-size: clamp(92px, 28vw, 172px); }
+  .closing-note p { max-width: 35ch; margin-top: 20px; font-size: 17px; line-height: 1.4; }
+  .closing-note-line { display: inline; }
+}

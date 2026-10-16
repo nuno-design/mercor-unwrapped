@@ -26,14 +26,14 @@ const badgeArtwork = {
 
 export function Cover({ onFoldMotion }) {
   const reduceMotion = useReducedMotion();
-  return <section className="page-section hero report-cover nav-section" id="intro" data-label={`Mercor Wrapped ${report.year}`} data-tone="dark">
-    <div className="hero-content">
+  return <section className="page-section hero report-cover nav-section" id="intro" data-label={`Mercor Wrapped ${report.year}`} data-tone="dark" data-bend-space>
+    <div className="hero-content" data-bend="always">
       <h1 className="hero-title">
         {['Mercor', 'Wrapped', String(report.year)].map((word, index) => <motion.span key={word} className={index === 1 ? 'last-word' : undefined} initial={reduceMotion ? false : { opacity: 0, y: 26 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? 0 : 1, delay: reduceMotion ? 0 : index * 0.12, ease: [0.22, 0.72, 0.22, 1] }}>{word}</motion.span>)}
       </h1>
     </div>
     <FoldedLetter onFoldMotion={onFoldMotion}>
-      <p className="letter-greeting">Hi {report.name},</p>
+      <p className="letter-greeting">Hi {report.name.split(' ')[0]},</p>
       <p>Congratulations on an outstanding year with Mercor! Your dedication and hard work have not gone unnoticed, and we are truly grateful for the skills and passion you bring to our team. It’s your commitment that drives our success and makes our workplace feel like a family.</p>
       <p>As we look ahead, I encourage you to continue shining and pushing boundaries. Together, we can achieve even greater heights. Thank you for being such an integral part of our journey. Keep up the fantastic work!</p>
       <p className="letter-signature"><strong>Brendan Foody</strong>CEO, Mercor</p>
@@ -42,16 +42,16 @@ export function Cover({ onFoldMotion }) {
 }
 
 function Story({ id, label, title, artwork, visual, children, support, className = '' }) {
-  return <section className={`page-section report-section nav-section ${className}`} id={id} data-label={label} data-tone="light" aria-labelledby={`${id}-title`}>
-    <div className="report-inner story-grid">
-      <Reveal className="story-copy">
+  return <section className={`page-section report-section nav-section ${className}`} id={id} data-label={label} data-tone="light" aria-labelledby={`${id}-title`} data-bend-space>
+    <div className="report-inner story-grid" data-bend="row" data-bend-space>
+      <Reveal className="story-copy" data-bend="cell">
         <h2 className="story-title" id={`${id}-title`}>{title}</h2>
         {children}
       </Reveal>
-      <Reveal className="story-visual" aria-hidden={visual ? undefined : true} delay={0.1}>
+      <Reveal className="story-visual" data-bend="cell" aria-hidden={visual ? undefined : true} delay={0.1}>
         {visual ?? <img className="artwork story-art" src={artwork} width="520" height="520" alt="" />}
       </Reveal>
-      <Reveal className="story-support" delay={0.15}>{support}</Reveal>
+      <Reveal className="story-support" data-bend="cell" delay={0.15}>{support}</Reveal>
     </div>
   </section>;
 }

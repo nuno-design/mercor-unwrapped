@@ -15,7 +15,7 @@ function disposeModel(root) {
   materials.forEach(material => material.dispose());
 }
 
-export function createIllustrationScene(mount, { modelUrl, kind, onReady, onError, motion = true, reducedMotion = false, interactionElement = mount, target = [0, 1.4, 0], framePadding = 0 }) {
+export function createIllustrationScene(mount, { modelUrl, kind, onReady, onError, motion = true, reducedMotion = false, playEntrance = true, onEntrance = () => {}, interactionElement = mount, target = [0, 1.4, 0], framePadding = 0 }) {
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
@@ -57,6 +57,9 @@ export function createIllustrationScene(mount, { modelUrl, kind, onReady, onErro
   let activatedAt = -100;
   let mechanisms = null;
   let touchUntil = -100;
+  let entranceVisible = false;
+  let entrancePending = playEntrance && motion && !reducedMotion;
+  let entranceUntil = -100;
   const pointer = { x: 0, y: 0 };
   const steering = { x: { x: 0, v: 0 }, y: { x: 0, v: 0 } };
   const hover = { x: 0, v: 0 };
@@ -118,7 +121,7 @@ export function createIllustrationScene(mount, { modelUrl, kind, onReady, onErro
     if (event.key === 'ArrowRight') pointer.x = Math.min(1, pointer.x + step);
     if (event.key === 'ArrowUp') pointer.y = Math.max(-1, pointer.y - step);
     if (event.key === 'ArrowDown') pointer.y = Math.min(1, pointer.y + step);
-    if (event.key === 'Escape' || event.key === 'Home') { clearInteraction(); focused = false; inspection = false; activatedAt = touchUntil = -100; }
+    if (event.key === 'Escape' || event.key === 'Home') { clearInteraction(); focused = false; inspection = false; activatedAt = touchUntil = entranceUntil = -100; }
     else { focused = true; if (event.key === 'Enter' || event.key === ' ') activate(); }
     resume();
   }
@@ -132,7 +135,16 @@ export function createIllustrationScene(mount, { modelUrl, kind, onReady, onErro
     frame = 0;
     if (disposed || lost || !model || !visible || document.hidden) return;
     const calm = !motion || reducedMotion;
-    const engaged = reducedMotion ? inspection || pointer.x !== 0 || pointer.y !== 0 : hovered || focused || clock < touchUntil;
+    // Wait for the canvas's first visible render, then play the same part
+    // gesture as hover once. Preloading near the viewport must not consume it.
+    if (entrancePending && entranceVisible && !firstRender) {
+      entrancePending = false;
+      activatedAt = clock;
+      entranceUntil = clock + 1.8;
+      entranceObserver.disconnect();
+      onEntrance();
+    }
+    const engaged = reducedMotion ? inspection || pointer.x !== 0 || pointer.y !== 0 : hovered || focused || clock < touchUntil || clock < entranceUntil;
     // Respond on the next display frame while interacting; idle uses 30 fps.
     const steeringActive = Math.abs(steering.x.x - pointer.x) + Math.abs(steering.y.x - pointer.y)
       + Math.abs(steering.x.v) + Math.abs(steering.y.v) > .001;
@@ -176,7 +188,10 @@ export function createIllustrationScene(mount, { modelUrl, kind, onReady, onErro
     clearInteraction();
   }
   function resize() {
-    const { width, height } = mount.getBoundingClientRect();
+    // Size the render target before CSS perspective so scrolling cannot distort
+    // the camera aspect ratio or leave an off-screen canvas at a tiny resolution.
+    const width = mount.clientWidth;
+    const height = mount.clientHeight;
     if (!width || !height || disposed || lost) return;
     renderer.setSize(width, height, false);
     const aspect = width / height;
@@ -195,6 +210,14 @@ export function createIllustrationScene(mount, { modelUrl, kind, onReady, onErro
     if (visible) resume(); else pause();
   });
   visibilityObserver.observe(mount);
+  // Observe the actual illustration, not its larger canvas or whole section:
+  // stacked mobile layouts should animate only when the artwork is in view.
+  const entranceObserver = new IntersectionObserver(entries => {
+    const entry = entries[entries.length - 1];
+    entranceVisible = entry.isIntersecting && entry.intersectionRatio >= .35;
+    if (entranceVisible) resume();
+  }, { threshold: .35, rootMargin: '0px 0px -8% 0px' });
+  if (entrancePending) entranceObserver.observe(interactionElement);
   const onVisibility = () => { if (document.hidden) pause(); else resume(); };
   document.addEventListener('visibilitychange', onVisibility);
   function onContextLost(event) {
@@ -219,6 +242,7 @@ export function createIllustrationScene(mount, { modelUrl, kind, onReady, onErro
     pause();
     resizeObserver.disconnect();
     visibilityObserver.disconnect();
+    entranceObserver.disconnect();
     document.removeEventListener('visibilitychange', onVisibility);
     for (const [event, handler] of Object.entries(listeners)) interactionElement.removeEventListener(event, handler);
     window.removeEventListener('pointermove', onPointerMove);

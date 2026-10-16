@@ -1,0 +1,101 @@
+@font-face {
+  font-family: 'Mercor Card Inter';
+  src: url('../../assets/fonts/inter-latin-variable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+.holo-stage {
+  position: relative;
+  width: min(100%, 430px);
+  margin: 40px auto 0;
+  padding: 16px 20px 0;
+  perspective: 1100px;
+}
+.holo-card-button {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  display: block;
+  width: calc(100% - 20px);
+  margin-inline: auto;
+  container-type: inline-size;
+  aspect-ratio: 561 / 709;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: #18132f;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  perspective: 1100px;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+.holo-card-button:focus-visible { outline: none; }
+.holo-card-button:focus-visible .holo-card-flipper { outline: 2px solid var(--violet); outline-offset: 7px; }
+.holo-card-tilt, .holo-card-flipper {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-style: preserve-3d;
+  border-radius: inherit;
+}
+.holo-card-tilt {
+  will-change: transform;
+  pointer-events: none;
+}
+/* Keep all visible card edges on the layer that actually flips. */
+.holo-card-flipper {
+  border: 1px solid var(--secondary-gray-200, #E5E7EB);
+  background: #fff;
+  box-shadow:
+    178px 297px 97px 0 rgba(101, 105, 215, 0.00),
+    114px 190px 89px 0 rgba(101, 105, 215, 0.01),
+    29px 47px 55px 0 rgba(101, 105, 215, 0.09),
+    7px 12px 30px 0 rgba(101, 105, 215, 0.10);
+}
+.holo-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 0;
+  border-radius: inherit;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.holo-face > * { position: relative; z-index: 1; }
+.holo-face > .holo-foil { position: absolute; z-index: 1; }
+.holo-face > .holo-front-layout { z-index: 2; }
+.holo-front {
+  transform: translateZ(1px);
+  padding: 0;
+  background: #fff url('../../assets/mercor-card-front.svg') center / 100% 100% no-repeat;
+  font-family: 'Mercor Card Inter', var(--content-font);
+}
+.holo-back {
+  transform: rotateY(180deg) translateZ(1px);
+}
+.holo-face.holo-back { padding: 0; background: #fff; }
+.holo-back-art { position: absolute; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+/* A shared Figma coordinate system keeps live text aligned with the artwork. */
+.holo-front-layout { display: block; width: 100%; height: 100%; fill: #fff; font-weight: 400; letter-spacing: 0; }
+.holo-front-name { font-size: 24px; fill: #f7f7fe; }
+.holo-front-title { font-size: 48px; }
+.holo-stat-label { font-size: 18px; font-weight: 600; }
+.holo-stat-value { font-size: 36px; }
+@media (max-width: 760px) {
+  .holo-stage { width: min(100%, 406px); padding-inline: 16px; margin-top: 32px; }
+}
+@media (max-width: 400px) {
+  .holo-stage { padding-inline: 8px; }
+}
+@media (max-width: 350px) {
+  .holo-stage { padding-inline: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .holo-card-tilt { will-change: auto; }
+}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import soundtrackUrl from '../../assets/mason-soundtrack-loop.wav';
+import soundtrackUrl from '../../assets/mercor-ambient-02.mp3';
 import { createPaperRustle } from '../audio/paperRustle';
+import { createInterfaceSounds } from '../audio/interfaceSounds';
 
 export default function useAmbientSoundtrack(showToast) {
   const audio = useRef(null);
@@ -33,7 +34,8 @@ export default function useAmbientSoundtrack(showToast) {
         soundtrackGain.gain.value = 0.18;
         soundtrackGain.connect(gain);
         const paper = createPaperRustle(context, gain);
-        audio.current = { context, gain, soundtrackGain, paper, source: null, bufferPromise: null };
+        const effects = createInterfaceSounds(context, gain);
+        audio.current = { context, gain, soundtrackGain, paper, effects, source: null, bufferPromise: null };
       }
       const resources = audio.current;
       // Resume inside the user gesture; decoding can finish asynchronously.
@@ -45,7 +47,7 @@ export default function useAmbientSoundtrack(showToast) {
         })
         .then(buffer => resources.context.decodeAudioData(buffer))
         .catch(error => { resources.bufferPromise = null; throw error; });
-      const [buffer] = await Promise.all([resources.bufferPromise, resumed]);
+      const [buffer] = await Promise.all([resources.bufferPromise, resumed, resources.paper.prime(), resources.effects.prime()]);
       if (currentAttempt !== attempt.current || audio.current !== resources) return;
       if (!resources.source) {
         resources.source = resources.context.createBufferSource();
@@ -54,11 +56,12 @@ export default function useAmbientSoundtrack(showToast) {
         resources.source.connect(resources.soundtrackGain);
         resources.source.start();
       }
-      resources.gain.gain.setTargetAtTime(1, resources.context.currentTime, 0.08);
+      resources.gain.gain.setTargetAtTime(1, resources.context.currentTime, 0.4);
       update({ loading: false, started: true, muted: false });
     } catch (error) {
       if (currentAttempt !== attempt.current) return;
       audio.current?.paper.silence();
+      audio.current?.effects.silence();
       update({ loading: false, muted: true });
       if (explicit) showToast('Sound could not start. Please try again.');
     }
@@ -69,18 +72,39 @@ export default function useAmbientSoundtrack(showToast) {
       ++attempt.current;
       const resources = audio.current;
       if (resources) {
-        resources.gain.gain.setTargetAtTime(0, resources.context.currentTime, 0.04);
+        resources.gain.gain.setTargetAtTime(0, resources.context.currentTime, 0.12);
         resources.paper.silence();
+        resources.effects.silence();
       }
       update({ muted: true, loading: false });
     } else start(true);
   }, [start, update]);
 
-  const setPaperMotion = useCallback((firstSpeed, secondSpeed) => {
+  const setPaperMotion = useCallback((previousProgress, progress) => {
     const resources = audio.current;
     if (state.current.muted || state.current.loading || resources?.context.state !== 'running') return;
-    resources.paper.setMotion(firstSpeed, secondSpeed);
+    resources.paper.setMotion(previousProgress, progress);
   }, []);
+
+  const playEffect = useCallback(kind => {
+    const resources = audio.current;
+    if (state.current.muted || state.current.loading || resources?.context.state !== 'running') return;
+    resources.effects.play(kind);
+  }, []);
+  const playCardFlip = useCallback(() => playEffect('card'), [playEffect]);
+
+  useEffect(() => {
+    const click = event => {
+      if (event.defaultPrevented) return;
+      const control = event.target.closest?.('button, a[href], input[type="checkbox"], input[type="radio"], [role="button"], [role="switch"]');
+      if (!control || control.matches(':disabled, [aria-disabled="true"]')) return;
+      // The card has its own cue. Mute changes must never make an extra sound.
+      if (control.closest('#soundToggle, [data-ui-sound="card"]')) return;
+      playEffect('pen');
+    };
+    document.addEventListener('click', click);
+    return () => document.removeEventListener('click', click);
+  }, [playEffect]);
 
   useEffect(() => {
     const activate = event => {
@@ -99,6 +123,7 @@ export default function useAmbientSoundtrack(showToast) {
       ++attempt.current;
       if (audio.current) {
         audio.current.paper.dispose();
+        audio.current.effects.dispose();
         audio.current.source?.stop();
         audio.current.context.close().catch(() => {});
         audio.current = null;
@@ -109,5 +134,5 @@ export default function useAmbientSoundtrack(showToast) {
   }, [start]);
 
   const label = !status.muted ? 'Mute sound' : status.started ? 'Unmute sound' : 'Enable sound';
-  return { ...status, label, toggle, setPaperMotion };
+  return { ...status, label, toggle, setPaperMotion, playCardFlip };
 }

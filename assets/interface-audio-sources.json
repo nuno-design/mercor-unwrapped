@@ -1,0 +1,37 @@
+{
+  "license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "processing": "Short excerpts, mono, rumble removal, soft treble roll-off, gentle transient compression and edge fades. Prepared with scripts/prepare-interface-audio.py.",
+  "recordings": [
+    {
+      "title": "Pen Click",
+      "author": "LexzachGames",
+      "source_url": "https://freesound.org/people/LexzachGames/sounds/431492/",
+      "download_url": "https://cdn.freesound.org/previews/431/431492_7655947-hq.mp3",
+      "original_file": "pen-click-original.mp3",
+      "output_file": "pen-click-soft.wav",
+      "trim": [0.02, 0.15],
+      "highpass_hz": 180,
+      "lowpass_hz": 4200,
+      "fade_in": 0.003,
+      "fade_out": 0.024,
+      "rms_db": -28,
+      "peak_db": -10
+    },
+    {
+      "title": "whoosh_short_low.wav",
+      "author": "DJT4NN3R",
+      "source_url": "https://freesound.org/people/DJT4NN3R/sounds/449992/",
+      "download_url": "https://cdn.freesound.org/previews/449/449992_3217484-hq.mp3",
+      "original_file": "card-whoosh-original.mp3",
+      "output_file": "card-rotate-whoosh.wav",
+      "trim": [0, 0.64],
+      "highpass_hz": 320,
+      "lowpass_hz": 3400,
+      "fade_in": 0.055,
+      "fade_out": 0.18,
+      "rms_db": -25,
+      "peak_db": -14
+    }
+  ]
+}

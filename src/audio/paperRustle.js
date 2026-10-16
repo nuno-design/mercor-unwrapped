@@ -1,88 +1,108 @@
-// A quiet, non-tonal paper texture: soft friction with tiny irregular creases.
-// Generated locally so the effect needs no download or additional audio file.
-function createPaperBuffer(context) {
-  const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * 2.3), context.sampleRate);
-  const samples = buffer.getChannelData(0);
-  const smoothing = frequency => 1 - Math.exp(-2 * Math.PI * frequency / context.sampleRate);
-  const bodyRate = smoothing(2600);
-  const lowRate = smoothing(320);
-  const flutterRate = smoothing(35);
-  const crackleDecay = Math.exp(-1 / (context.sampleRate * 0.0015));
-  let seed = 72431;
-  const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
-  let body = 0;
-  let low = 0;
-  let flutter = 0;
-  let crackle = 0;
-  for (let i = 0; i < samples.length; i++) {
-    const noise = random() * 2 - 1;
-    body += bodyRate * (noise - body);
-    low += lowRate * (noise - low);
-    flutter += flutterRate * (noise - flutter);
-    if (random() < 95 / context.sampleRate) crackle = random() * 0.8 + 0.2;
-    crackle *= crackleDecay;
-    const texture = (body - low) * (0.55 + Math.min(0.45, Math.abs(flutter) * 5));
-    samples[i] = texture + (noise - body) * crackle * 0.22;
-  }
-  // Keep the loop seam quiet, even during a long, slow unfold.
-  const fade = Math.round(context.sampleRate * 0.015);
-  for (let i = 0; i < fade; i++) {
-    const amount = i / fade;
-    samples[i] *= amount;
-    samples[samples.length - 1 - i] *= amount;
-  }
-  return buffer;
-}
+import firstFoldUrl from '../../assets/paper-fold-soft-1.wav';
+import secondFoldUrl from '../../assets/paper-fold-soft-2.wav';
+
+// Two real paper gestures, played once at the hinge midpoints. The reference
+// uses a similarly quiet 5% effects channel instead of continuous scroll noise.
+const FOLD_VOLUME = 0.05;
+const FOLD_POINTS = [0.285, 0.715];
 
 export function createPaperRustle(context, destination) {
-  const tone = context.createBiquadFilter();
-  tone.type = 'lowpass';
-  tone.frequency.value = 3800;
-  tone.Q.value = 0.45;
-  const gain = context.createGain();
-  gain.gain.value = 0;
-  tone.connect(gain);
-  gain.connect(destination);
-  let source = null;
+  const clips = [firstFoldUrl, secondFoldUrl].map(url => ({ url, buffer: null, pending: null }));
+  const folds = FOLD_POINTS.map(point => ({ point, armed: true, playedAt: -Infinity }));
+  const voices = new Set();
   let disposed = false;
+  let lastStarted = -Infinity;
+
+  function prime() {
+    if (disposed) return Promise.resolve();
+    return Promise.all(clips.map(clip => {
+      if (clip.buffer) return clip.buffer;
+      clip.pending ??= fetch(clip.url)
+        .then(response => {
+          if (!response.ok) throw new Error('Paper sound could not load');
+          return response.arrayBuffer();
+        })
+        .then(data => context.decodeAudioData(data))
+        .then(buffer => { if (!disposed) clip.buffer = buffer; })
+        // An unavailable effect must not prevent the soundtrack from starting.
+        // Never play a delayed fold after a download finishes.
+        .catch(() => {})
+        .finally(() => { clip.pending = null; });
+      return clip.pending;
+    }));
+  }
+
+  function play(index) {
+    const buffer = clips[index].buffer;
+    if (disposed || !buffer || context.state !== 'running') return false;
+    const source = context.createBufferSource();
+    const gain = context.createGain();
+    const start = Math.max(context.currentTime, lastStarted + 0.16);
+    source.buffer = buffer;
+    source.loop = false;
+    gain.gain.value = FOLD_VOLUME;
+    source.connect(gain);
+    gain.connect(destination);
+    const voice = { source, gain, stopping: false };
+    voices.add(voice);
+    source.onended = () => {
+      voices.delete(voice);
+      source.disconnect();
+      gain.disconnect();
+    };
+    source.start(start);
+    lastStarted = start;
+    return true;
+  }
+
+  function setMotion(previousProgress, progress) {
+    if (disposed || !Number.isFinite(previousProgress) || !Number.isFinite(progress)) return;
+    if (progress === previousProgress) return;
+    const now = context.currentTime;
+    const opening = progress > previousProgress;
+    const order = opening ? [0, 1] : [1, 0];
+    for (const index of order) {
+      const fold = folds[index];
+      const crossed = opening
+        ? previousProgress < fold.point && progress >= fold.point
+        : previousProgress > fold.point && progress <= fold.point;
+      if (crossed && fold.armed && now - fold.playedAt > 0.65 && play(index)) {
+        fold.armed = false;
+        fold.playedAt = now;
+      }
+      // Travel away from the crease before another gesture can sound. Tiny
+      // trackpad reversals around a fold cannot chatter or stack recordings.
+      if (Math.abs(progress - fold.point) > 0.06) fold.armed = true;
+    }
+  }
 
   function silence() {
     if (disposed) return;
     const now = context.currentTime;
-    gain.gain.cancelScheduledValues(now);
-    gain.gain.setTargetAtTime(0, now, 0.012);
-  }
-
-  function setMotion(firstSpeed, secondSpeed) {
-    if (disposed || !Number.isFinite(firstSpeed) || !Number.isFinite(secondSpeed)) return;
-    const speed = Math.abs(firstSpeed) + Math.abs(secondSpeed);
-    if (speed < 0.025) { silence(); return; }
-    if (!source) {
-      source = context.createBufferSource();
-      source.buffer = createPaperBuffer(context);
-      source.loop = true;
-      source.connect(tone);
-      source.start();
+    for (const voice of voices) {
+      if (voice.stopping) continue;
+      voice.stopping = true;
+      const param = voice.gain.gain;
+      param.cancelScheduledValues(now);
+      param.setValueAtTime(param.value, now);
+      param.linearRampToValueAtTime(0, now + 0.07);
+      voice.source.stop(now + 0.08);
     }
-    const now = context.currentTime;
-    const secondShare = Math.abs(secondSpeed) / speed;
-    tone.frequency.setTargetAtTime(2800 + secondShare * 1400, now, 0.04);
-    const volume = Math.min(0.26, 0.12 * Math.sqrt(speed));
-    gain.gain.cancelScheduledValues(now);
-    gain.gain.setTargetAtTime(volume, now, 0.025);
-    // Renewed while the hinges move; releases automatically if rendering stops
-    // because the letter settles, leaves the viewport, or the tab is hidden.
-    gain.gain.setTargetAtTime(0, now + 0.055, 0.04);
+    lastStarted = -Infinity;
   }
 
   function dispose() {
     if (disposed) return;
     disposed = true;
-    source?.stop();
-    source?.disconnect();
-    tone.disconnect();
-    gain.disconnect();
+    for (const { source, gain } of voices) {
+      source.onended = null;
+      source.stop();
+      source.disconnect();
+      gain.disconnect();
+    }
+    voices.clear();
+    clips.forEach(clip => { clip.buffer = null; });
   }
 
-  return { setMotion, silence, dispose };
+  return { prime, setMotion, silence, dispose };
 }

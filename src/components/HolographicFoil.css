@@ -1,0 +1,82 @@
+/* Moving gradient / masked glare technique adapted from Simeydotme's Hover Tilt.
+   Palette and foil texture are Mercor-specific. See THIRD_PARTY_NOTICES.md. */
+.holo-foil {
+  --foil-active: 0;
+  --foil-x: 50%;
+  --foil-y: 50%;
+  --foil-reverse-x: 50%;
+  --foil-reverse-y: 50%;
+  --foil-light-x: 50%;
+  --foil-light-y: 50%;
+  --foil-angle: 118deg;
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  mix-blend-mode: hard-light;
+  filter: saturate(.5);
+}
+.holo-foil > span {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: inherit;
+}
+.holo-foil__spectrum {
+  /* Cool silver and violet bands; the foil's saturation is softened above. */
+  background-image:
+    repeating-linear-gradient(var(--foil-angle),
+      #28305e 0%, #606bb7 7%, #a4b0df 12%, #cbd3ea 15%,
+      #9daae0 18%, #565af6 24%, #303b70 30%,
+      #7885b3 35%, #bdc7e4 40%, #dce3f3 43%,
+      #949fda 46%, #525e9d 51%, #28305e 58%);
+  background-size: 260% 260%;
+  background-position: var(--foil-x) var(--foil-y);
+  opacity: calc(.42 * var(--foil-active));
+}
+.holo-foil__etching {
+  /* The etched finish stays visible at rest, including on touch devices. */
+  background-image:
+    repeating-radial-gradient(ellipse at 0% 0%,
+      #c4cbed 0px, #343b63 1px, #c4cbed 2px, #626b8d 3px);
+  background-size: 160% 140%;
+  background-position: 50% 50%;
+  mask-image: linear-gradient(var(--foil-angle),
+    transparent 20%, #000 43%, transparent 60%, #000 78%, transparent 95%);
+  mask-size: 250% 250%;
+  mask-position: var(--foil-reverse-x) var(--foil-reverse-y);
+  mix-blend-mode: soft-light;
+  opacity: .38;
+}
+.holo-foil__grain {
+  background-image:
+    url('../../assets/card-foil-grain.svg'),
+    repeating-linear-gradient(calc(var(--foil-angle) + 65deg),
+      #30343e 0%, #818793 12%, #cbd0dc 20%, #89909f 27%, #303643 40%);
+  background-size: 150px 150px, 220% 220%;
+  background-position: 0 0, var(--foil-reverse-x) var(--foil-reverse-y);
+  background-blend-mode: soft-light;
+  mix-blend-mode: soft-light;
+  opacity: calc(.5 * var(--foil-active));
+}
+.holo-foil__reflection {
+  background-image:
+    radial-gradient(ellipse at var(--foil-light-x) var(--foil-light-y),
+      rgb(230 237 255 / .35), rgb(178 192 230 / .1) 28%, transparent 65%),
+    linear-gradient(var(--foil-angle),
+      transparent 25%, rgb(25 30 73 / .14) 40%,
+      rgb(200 213 244 / .16) 46%, rgb(235 242 255 / .35) 49%,
+      rgb(193 207 243 / .16) 52%, rgb(30 36 85 / .14) 58%, transparent 70%);
+  background-size: 100% 100%, 240% 240%;
+  background-position: center, var(--foil-x) var(--foil-y);
+  mix-blend-mode: screen;
+  opacity: calc(.4 * var(--foil-active));
+}
+.holo-foil__edge {
+  opacity: var(--foil-active);
+  border: 1px solid rgb(217 227 248 / .4);
+  box-shadow: inset 0 0 2px 1px rgb(217 227 248 / .12);
+  mask-image: linear-gradient(var(--foil-angle), #000, transparent 35%, #000 70%, transparent);
+}

@@ -1,6 +1,11 @@
 export const report = {
   year: 2026,
-  name: 'Devon',
+  name: 'Manan A.',
+  // Sample editorial eligibility. Populate from the reporting service's
+  // performance assessment; false or missing uses the neutral closing.
+  hadStrongYear: true,
+  // Supply the expert's personal referral URL; otherwise open their dashboard.
+  referralUrl: null,
   earnings: 172198,
   hours: 223,
   contracts: 2,
@@ -35,4 +40,18 @@ export const report = {
 };
 
 const number = new Intl.NumberFormat('en-US');
-export const shareSummary = `My Mercor Wrapped ${report.year}: $${number.format(report.earnings)} total earnings, ${report.hours} hours across ${report.contracts} contracts, ${report.activeWeeks} active weeks, ${report.project} as my highest contribution, ${report.bestMonth.name} as my best month at $${number.format(report.bestMonth.earnings)}, ${report.friendsReferred} friends referred, ${report.referrals} referral hires, $${number.format(report.referralBonus)} in referral bonuses, and $${number.format(report.bonuses)} in bonuses.`;
+export function buildShareSummary({ includeIncome = false } = {}) {
+  const highlights = [
+    `${report.hours} hours across ${report.contracts} contracts`,
+    `${report.activeWeeks} active weeks`,
+    `${report.project} as my highest contribution`,
+    `${report.friendsReferred} friends referred`,
+    `${report.referrals} referral hires`,
+  ];
+  if (includeIncome) {
+    highlights.unshift(`$${number.format(report.earnings)} total earnings`);
+    highlights.splice(4, 0, `${report.bestMonth.name} as my best month at $${number.format(report.bestMonth.earnings)}`);
+    highlights.push(`$${number.format(report.referralBonus)} in referral bonuses`, `$${number.format(report.bonuses)} in bonuses`);
+  }
+  return `My Mercor Wrapped ${report.year}: ${highlights.join(', ')}.`;
+}

@@ -1,0 +1,18 @@
+/* Native transforms preserve text, selection, focus and live WebGL artwork. */
+.scroll-bend-enabled [data-bend-space] {
+  perspective: 1000px;
+  perspective-origin: 50% var(--bend-eye, 50%);
+}
+.scroll-bend-enabled [data-bend] {
+  rotate: x var(--bend-angle, 0deg);
+  scale: var(--bend-scale, 1);
+  transform-origin: 50% var(--bend-origin, 50%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-bend-enabled [data-bend-space] { perspective: none; }
+  .scroll-bend-enabled [data-bend] { rotate: none; scale: none; }
+}
+@media print {
+  .scroll-bend-enabled [data-bend-space] { perspective: none; }
+  .scroll-bend-enabled [data-bend] { rotate: none; scale: none; }
+}

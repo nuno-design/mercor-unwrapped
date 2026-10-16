@@ -1,0 +1,21 @@
+.viewport-blur {
+  position: fixed;
+  z-index: 20;
+  bottom: 0;
+  inset-inline: 0;
+  height: min(140px, 16vh);
+  pointer-events: none;
+}
+
+.viewport-blur-layer {
+  position: absolute;
+  inset: 0;
+  -webkit-backdrop-filter: blur(var(--blur-radius));
+  backdrop-filter: blur(var(--blur-radius));
+  -webkit-mask-image: linear-gradient(to bottom, transparent var(--blur-start), #000 var(--blur-end));
+  mask-image: linear-gradient(to bottom, transparent var(--blur-start), #000 var(--blur-end));
+}
+
+@media print {
+  .viewport-blur { display: none; }
+}

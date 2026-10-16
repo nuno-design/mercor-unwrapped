@@ -30,7 +30,7 @@ export default function AnimatedNumber({ value, prefix = '', suffix = '', as: Ta
   }, [count, value, inView, reduceMotion, delay]);
 
   return (
-    <Tag ref={ref} className={className} data-counter-value={value}>
+    <Tag ref={ref} className={className} data-counter-value={value} data-counter-leading={formatted.charAt(0)}>
       <span className="sr-only animated-number__static">{formatted}</span>
       <span className="animated-number__visual" aria-hidden="true">
         <span className="animated-number__sizer">{formatted}</span>

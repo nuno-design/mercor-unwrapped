@@ -139,10 +139,9 @@ export function createLetterScene(host, letter, mount, onFoldMotion) {
     const previousProgress = progress;
     progress += (target - progress) * (1 - Math.exp(-14 * dt));
     if (Math.abs(target - progress) < 0.0002) progress = target;
-    // Drive the rustle from the rendered hinge movement, including refolding.
-    const firstSpeed = (ease(progress / 0.57) - ease(previousProgress / 0.57)) / Math.max(dt, 0.001);
-    const secondSpeed = (ease((progress - 0.43) / 0.57) - ease((previousProgress - 0.43) / 0.57)) / Math.max(dt, 0.001);
-    onFoldMotion?.(firstSpeed, secondSpeed);
+    // Short recorded paper gestures at each rendered hinge midpoint, in both
+    // directions. Scroll speed no longer turns into a continuous noise loop.
+    onFoldMotion?.(previousProgress, progress);
     panels.forEach(({ geometry, rest, panel }) => {
       const positions = geometry.attributes.position;
       for (let i = 0; i < positions.count; i++) {

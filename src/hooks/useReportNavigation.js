@@ -51,6 +51,8 @@ export default function useReportNavigation(reportRef) {
           tone = section.dataset.tone;
           // The cover becomes pale before the first white content section.
           if (section.classList.contains('report-cover') && (controlY - top) / height >= 0.64) tone = 'light';
+          // The closing fades from white into the same deep violet as the cover.
+          if (section.dataset.darkFrom && (controlY - top) / height >= Number(section.dataset.darkFrom)) tone = 'dark';
         }
       });
       activeIndex.current = selected;

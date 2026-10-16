@@ -6,6 +6,7 @@ import { illustrationModels, illustrationLabels } from './illustrationModels';
 export default function Illustration3D({ model, fallbackSrc }) {
   const hostRef = useRef(null);
   const mountRef = useRef(null);
+  const playedEntrances = useRef(new Set());
   const [ready, setReady] = useState(false);
   const reduceMotion = useReducedMotion();
   const framePadding = 0.08;
@@ -25,6 +26,8 @@ export default function Illustration3D({ model, fallbackSrc }) {
           framePadding,
           interactionElement: hostRef.current,
           reducedMotion: !!reduceMotion,
+          playEntrance: !playedEntrances.current.has(model),
+          onEntrance: () => playedEntrances.current.add(model),
           onReady: () => { if (!cancelled) setReady(true); },
           onError: () => { if (!cancelled) setReady(false); },
         });

@@ -230,7 +230,7 @@ body[data-tone="light"] .fixed-share { color: #17172a; }
 }
 .fixed-share { position: static; }
 .share-button:hover { background: rgba(255,255,255,.2); }
-.share-button svg { width: 14px; height: 14px; }
+.share-button svg { width: 16px; height: 16px; flex: none; }
 .toast {
   position: fixed; z-index: 60; left: 50%; bottom: 32px; padding: 10px 14px;
   border: 1px solid rgba(255,255,255,.58); border-radius: 999px;
