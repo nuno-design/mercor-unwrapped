@@ -6,7 +6,7 @@ import { createInterfaceSounds } from '../audio/interfaceSounds';
 export default function useAmbientSoundtrack(showToast) {
   const audio = useRef(null);
   const attempt = useRef(0);
-  const state = useRef({ muted: true, loading: false, started: false });
+  const state = useRef({ muted: false, loading: false, started: false });
   const [status, setStatus] = useState(state.current);
   const update = useCallback((next) => {
     state.current = { ...state.current, ...next };
@@ -62,7 +62,9 @@ export default function useAmbientSoundtrack(showToast) {
       if (currentAttempt !== attempt.current) return;
       audio.current?.paper.silence();
       audio.current?.effects.silence();
-      update({ loading: false, muted: true });
+      // Keep sound enabled when autoplay is blocked so the first gesture retries.
+      const awaitingGesture = !explicit && error.name === 'NotAllowedError';
+      update({ loading: false, muted: !awaitingGesture });
       if (explicit) showToast('Sound could not start. Please try again.');
     }
   }, [showToast, update]);
