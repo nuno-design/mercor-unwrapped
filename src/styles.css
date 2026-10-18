@@ -402,21 +402,17 @@ body[data-tone="light"] .share-button.fixed-share:hover {
 .report-cover .hero-content { position: absolute; top: clamp(140px,15vw,282px); left: 0; width: 100%; text-align: center; }
 .report-cover .hero-kicker { display: none; }
 .report-cover .hero-title {
+  position: relative;
   margin: -.12em 0; font-family: var(--display); font-size: clamp(72px,10vw,182px); font-weight: 400;
   line-height: .9; letter-spacing: -.045em; text-transform: none; text-shadow: none;
   /* Cover glyph overshoot without changing the heading's layout height. */
   padding-block: .12em;
-  background: linear-gradient(180deg, #fff 0%, rgba(255, 255, 255, .68) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
+  color: #fff;
+  -webkit-text-fill-color: currentColor;
   -webkit-text-stroke: 1px rgba(255, 255, 255, .84);
 }
-.report-cover .hero-title > span { display: block; }
-.report-cover .hero-title > span:nth-child(2) { margin-top: -10px; }
-.report-cover .hero-title > span:nth-child(3) { margin-top: 10px; }
-.report-cover .hero-title .last-word { font-size: 1em; }
+.report-cover .hero-title-line:nth-child(2) { margin-top: -10px; }
+.report-cover .hero-title-line:nth-child(3) { margin-top: 10px; }
 .letter-card {
   position: absolute; top: clamp(650px,46vw,888px); left: 0; right: 0; z-index: 2; width: min(380px,calc(100vw - 40px));
   margin-inline: auto; padding: 34px 32px 30px; color: #20202a; background: #fff;

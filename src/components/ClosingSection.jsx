@@ -3,6 +3,8 @@ import { Check, Link2, Share2 } from 'lucide-react';
 import Reveal from './Reveal';
 import HolographicCard from './HolographicCard';
 import CelebrationConfetti from './CelebrationConfetti';
+import GlowHeading from './GlowHeading';
+import GlowMark from './GlowMark';
 import { report } from '../report';
 import mercorMark from '../../assets/mercor-logo.svg';
 import referralArt from '../../assets/art-referrals.svg';
@@ -48,8 +50,8 @@ export default function ClosingSection({ onShare, includeIncome, onIncludeIncome
       </Reveal>
 
       <Reveal as="footer" className="closing-note" data-bend="always">
-        <img className="closing-mark" src={mercorMark} width="84" height="74" alt="Mercor" />
-        <h3><span>Thank</span><span>You</span></h3>
+        <GlowMark className="closing-mark" src={mercorMark} width="84" height="74" alt="Mercor" />
+        <GlowHeading as="h3" lines={['Thank', 'You']} />
         <p>
           <span className="closing-note-line">We truly appreciate your help on our mission to</span>{' '}
           <span className="closing-note-line">organizing human intelligence to power the</span>{' '}

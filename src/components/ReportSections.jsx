@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import AnimatedNumber from './AnimatedNumber';
 import Reveal from './Reveal';
 import FoldedLetter from './FoldedLetter';
+import HeroTitle from './HeroTitle';
 import PiggyBank from './PiggyBank';
 import Illustration3D from './Illustration3D';
 import { report } from '../report';
@@ -25,16 +26,9 @@ const badgeArtwork = {
 };
 
 export function Cover({ onFoldMotion }) {
-  const reduceMotion = useReducedMotion();
   return <section className="page-section hero report-cover nav-section" id="intro" data-label={`Mercor Wrapped ${report.year}`} data-tone="dark" data-bend-space>
     <div className="hero-content" data-bend="always">
-      {/* Animate the painted heading so the gradient fill and stroke stay together. */}
-      <motion.h1 className="hero-title"
-        initial={reduceMotion ? false : { opacity: 0, y: 26 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: reduceMotion ? 0 : 1, ease: [0.22, 0.72, 0.22, 1] }}>
-        {['Mercor', 'Wrapped', String(report.year)].map((word, index) => <span key={word} className={index === 1 ? 'last-word' : undefined}>{word}</span>)}
-      </motion.h1>
+      <HeroTitle year={report.year} />
     </div>
     <FoldedLetter onFoldMotion={onFoldMotion}>
       <p className="letter-greeting">Hi {report.name.split(' ')[0]},</p>

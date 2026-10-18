@@ -115,7 +115,7 @@
   letter-spacing: -.02em;
 }
 .closing-note { margin: 240px auto 0; color: #fff; }
-.closing-mark { display: block; width: 84px; height: 74px; margin: 0 auto 24px; object-fit: contain; }
+.closing-mark { width: 84px; height: 74px; margin: 0 auto 24px; }
 .closing-note h3 {
   width: min(100%, 980px);
   margin: -.12em auto;
@@ -128,14 +128,7 @@
   line-height: .87;
   text-align: center;
   letter-spacing: -.04em;
-  background: linear-gradient(180deg, #fff 0%, rgba(255, 255, 255, .68) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 1px rgba(255, 255, 255, .84);
 }
-.closing-note h3 span { display: block; }
 .closing-note p {
   width: fit-content;
   max-width: 100%;
