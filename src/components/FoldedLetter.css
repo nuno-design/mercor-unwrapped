@@ -62,3 +62,8 @@
   .folded-letter .letter-card { opacity: 1; }
   .letter-canvas { display: none; }
 }
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  /* Without the scroll animation, keep the readable letter after the hero. */
+  .hero.report-cover { height: auto; padding-block: 100svh 64px; }
+  .folded-letter { position: relative; top: auto; }
+}

@@ -24,6 +24,7 @@ npm run preview  # Serve the production build locally
 - `src/components/Reveal.jsx`: shared section entrance motion.
 - `src/hooks/useReportNavigation.js`: smooth scrolling, keyboard navigation, and section tracking.
 - `src/hooks/useAmbientSoundtrack.js`: soundtrack loading, playback, and mute controls.
+- `src/audio/sectionScore.js`: pentatonic chapter harmonies and felt-key arrival phrases; chord levels and voicings live in the `chapters` map. Changes wait for a 650 ms section dwell, share the master mute, and retain the continuous ambient track.
 - `src/styles.css` and `src/report-layout.css`: Mercor layout, typography, and responsive styles.
 - `assets/`: original SVG exports and soundtrack files, imported through Vite.
 
@@ -45,3 +46,4 @@ blender --background --python scripts/build-piggy-bank.py
 
 `src/components/PiggyBank.jsx` handles loading and fallback, and
 `src/components/piggyBankScene.js` controls lighting, framing, and motion.
+

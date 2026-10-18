@@ -8,6 +8,7 @@ export default function useReportNavigation(reportRef) {
   const lenis = useRef(null);
   const activeIndex = useRef(0);
   const [activeSection, setActiveSection] = useState('Mercor Wrapped 2026');
+  const [activeSectionId, setActiveSectionId] = useState('intro');
 
   const scrollToSection = useCallback((id, updateHistory = true) => {
     const target = document.getElementById(id);
@@ -58,6 +59,7 @@ export default function useReportNavigation(reportRef) {
       activeIndex.current = selected;
       if (document.body.dataset.tone !== tone) document.body.dataset.tone = tone;
       setActiveSection(sections[selected].dataset.label);
+      setActiveSectionId(sections[selected].id);
     }
     function queueUpdate() {
       if (!frame) frame = requestAnimationFrame(updateActive);
@@ -97,5 +99,5 @@ export default function useReportNavigation(reportRef) {
     };
   }, [reportRef, scrollToSection]);
 
-  return { activeSection, scrollToSection };
+  return { activeSection, activeSectionId, scrollToSection };
 }

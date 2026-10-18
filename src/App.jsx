@@ -40,8 +40,8 @@ export default function App() {
       showToast('Sharing was not available.');
     }
   }, [showToast]);
-  const sound = useAmbientSoundtrack(showToast);
   const { activeSection } = useReportNavigation(reportRef);
+  const sound = useAmbientSoundtrack(showToast);
   useScrollBend(reportRef);
 
   return <MotionConfig reducedMotion="user">

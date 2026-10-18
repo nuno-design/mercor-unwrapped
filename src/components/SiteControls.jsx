@@ -13,7 +13,7 @@ export default function SiteControls({ sound, onShare }) {
       </div>
     </div>
     <div className="site-actions">
-      <button className="control-pill fixed-sound" id="soundToggle" type="button" aria-pressed={!sound.muted} data-muted={sound.muted} aria-busy={sound.loading} aria-label={sound.label} title={sound.label} onClick={sound.toggle}>
+      <button className="control-pill fixed-sound" id="soundToggle" type="button" aria-pressed={sound.playing} data-muted={!sound.playing} aria-busy={sound.loading} aria-label={sound.label} title={sound.label} onClick={sound.toggle}>
         <Volume2 className="sound-on" aria-hidden="true" />
         <VolumeX className="sound-off" aria-hidden="true" />
       </button>

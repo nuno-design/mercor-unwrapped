@@ -6,8 +6,8 @@
   --paper: #f4f3f6;
   --ink: #141522;
   --white: #f7f6f2;
-  --serif: Georgia, "Times New Roman", serif;
-  --display: "P22 Mackinac Pro", "P22 Mackinac", Georgia, serif;
+  --serif: var(--content-font);
+  --display: "P22 Mackinac Pro", "P22 Mackinac", var(--content-font);
   --font-size-min: 16px;
   --content-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
   --ease: cubic-bezier(.22,.72,.22,1);
@@ -402,8 +402,16 @@ body[data-tone="light"] .share-button.fixed-share:hover {
 .report-cover .hero-content { position: absolute; top: clamp(140px,15vw,282px); left: 0; width: 100%; text-align: center; }
 .report-cover .hero-kicker { display: none; }
 .report-cover .hero-title {
-  margin: 0; color: #fff; font-family: var(--display); font-size: clamp(72px,10vw,182px); font-weight: 400;
-  line-height: .9; letter-spacing: -.065em; text-transform: none; text-shadow: none;
+  margin: -.12em 0; font-family: var(--display); font-size: clamp(72px,10vw,182px); font-weight: 400;
+  line-height: .9; letter-spacing: -.045em; text-transform: none; text-shadow: none;
+  /* Cover glyph overshoot without changing the heading's layout height. */
+  padding-block: .12em;
+  background: linear-gradient(180deg, #fff 0%, rgba(255, 255, 255, .68) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, .84);
 }
 .report-cover .hero-title > span { display: block; }
 .report-cover .hero-title > span:nth-child(2) { margin-top: -10px; }
@@ -462,9 +470,11 @@ body[data-tone="light"] .share-button.fixed-share:hover {
   .site-controls { top: 15px; left: 12px; }
   .site-actions { top: 17px; right: 15px; gap: 7px; }
   .mercor-logo { width: 30.4px; height: 27.2px; }
-  .hero.report-cover { height: 1040px; }
-  .report-cover .hero-content { top: 150px; padding: 0 12px; }
-  .report-cover .hero-title { font-size: clamp(61px,14vw,108px); }
+  .hero.report-cover { height: 1040px; --cover-title-size: clamp(61px,14vw,108px); }
+  /* Center the three .9em title lines in the first screen, independently of
+     the longer scroll area used to unfold the letter. */
+  .report-cover .hero-content { top: calc(50svh - var(--cover-title-size) * 1.35); padding: 0 12px; }
+  .report-cover .hero-title { font-size: var(--cover-title-size); }
   .letter-card { top: 440px; padding: 26px 24px; font-size: var(--font-size-min); }
   .report-inner { padding: 66px 24px; }
   .earnings-section, .work-section, .project-referral-section, .bonus-section { min-height: 0; }
@@ -481,8 +491,7 @@ body[data-tone="light"] .share-button.fixed-share:hover {
 }
 @media (max-width: 375px) {
   .site-actions { right: 10px; }
-  .hero.report-cover { min-height: 1100px; }
-  .report-cover .hero-title { font-size: 56px; }
+  .hero.report-cover { min-height: 1100px; --cover-title-size: 56px; }
   .letter-card { top: 420px; }
   .project-block .artwork { max-width: 150px; }
 }

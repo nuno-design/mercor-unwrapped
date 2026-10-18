@@ -1,10 +1,3 @@
-@font-face {
-  font-family: 'Mercor Card Inter';
-  src: url('../../assets/fonts/inter-latin-variable.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-}
 .holo-stage {
   position: relative;
   width: min(100%, 430px);
@@ -28,11 +21,14 @@
   color: #18132f;
   font: inherit;
   text-align: left;
-  cursor: pointer;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
   perspective: 1100px;
   touch-action: pan-y;
   -webkit-tap-highlight-color: transparent;
 }
+.holo-card-button.is-dragging { cursor: grabbing; }
 .holo-card-button:focus-visible { outline: none; }
 .holo-card-button:focus-visible .holo-card-flipper { outline: 2px solid var(--violet); outline-offset: 7px; }
 .holo-card-tilt, .holo-card-flipper {
@@ -70,11 +66,19 @@
 .holo-face > * { position: relative; z-index: 1; }
 .holo-face > .holo-foil { position: absolute; z-index: 1; }
 .holo-face > .holo-front-layout { z-index: 2; }
+.holo-face > .holo-entrance-shimmer {
+  position: absolute;
+  inset: -25%;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgb(220 228 255 / .12) 43%, rgb(255 255 255 / .5) 50%, rgb(216 211 255 / .16) 57%, transparent 70%);
+  mix-blend-mode: screen;
+}
 .holo-front {
   transform: translateZ(1px);
   padding: 0;
   background: #fff url('../../assets/mercor-card-front.svg') center / 100% 100% no-repeat;
-  font-family: 'Mercor Card Inter', var(--content-font);
+  font-family: var(--content-font);
 }
 .holo-back {
   transform: rotateY(180deg) translateZ(1px);

@@ -1,7 +1,7 @@
 import penClickUrl from '../../assets/pen-click-soft.wav';
 import cardFlipUrl from '../../assets/card-rotate-whoosh.wav';
 
-// Short recorded foley; both cues feed the same master mute as the music.
+// Short recorded foley, routed through the same master mute as the music.
 export function createInterfaceSounds(context, destination) {
   const clips = {
     pen: { url: penClickUrl, volume: .065, cooldown: .08 },
@@ -42,7 +42,7 @@ export function createInterfaceSounds(context, destination) {
     if (disposed || !clip?.buffer || context.state !== 'running') return;
     const now = context.currentTime;
     if (now - (clip.playedAt ?? -Infinity) < clip.cooldown) return;
-    // A fast reversal replaces the last flip, avoiding a pile-up of swishes.
+    // Replace an overlapping cue to keep repeated interactions quiet.
     for (const voice of voices) if (voice.kind === kind) release(voice);
     const source = context.createBufferSource();
     const gain = context.createGain();
