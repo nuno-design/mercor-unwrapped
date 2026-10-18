@@ -1,9 +1,9 @@
 import firstFoldUrl from '../../assets/paper-fold-soft-1.wav';
 import secondFoldUrl from '../../assets/paper-fold-soft-2.wav';
 
-// Two real paper gestures, played once at the hinge midpoints. The reference
-// uses a similarly quiet 5% effects channel instead of continuous scroll noise.
-const FOLD_VOLUME = 0.05;
+// Two real paper gestures, played once at the hinge midpoints. These recordings
+// already have a quiet body; keep the rustle audible beneath the ambient track.
+const FOLD_VOLUME = 0.16;
 const FOLD_POINTS = [0.285, 0.715];
 
 export function createPaperRustle(context, destination) {

@@ -28,11 +28,18 @@ export default function useAmbientSoundtrack(showToast) {
         soundtrackGain.connect(gain);
         const paper = createPaperRustle(context, gain);
         const effects = createInterfaceSounds(context, gain);
-        const resources = { context, gain, soundtrackGain, paper, effects, source: null, bufferPromise: null };
+        const resources = { context, gain, soundtrackGain, paper, effects, source: null, bufferPromise: null, audible: false };
         resources.syncPlayback = () => {
           if (audio.current !== resources) return;
-          const playing = !!resources.source && context.state === 'running' && !state.current.muted;
-          if (playing && !state.current.playing) gain.gain.setTargetAtTime(1, context.currentTime, 0.4);
+          // The small paper clips can be ready before the music download.
+          // Open the shared output as soon as sound is enabled, so their first
+          // crease isn't silently lost while the soundtrack is still loading.
+          const audible = context.state === 'running' && !state.current.muted;
+          const playing = !!resources.source && audible;
+          if (audible !== resources.audible) {
+            gain.gain.setTargetAtTime(audible ? 1 : 0, context.currentTime, audible ? 0.4 : 0.12);
+            resources.audible = audible;
+          }
           update({ playing, started: state.current.started || playing });
         };
         context.addEventListener('statechange', resources.syncPlayback);
@@ -49,6 +56,7 @@ export default function useAmbientSoundtrack(showToast) {
       if (state.current.loading) return;
       currentAttempt = ++attempt.current;
       update({ loading: !resources.source, muted: false });
+      resources.syncPlayback();
       // Optional cues must not delay the soundtrack.
       void resources.paper.prime();
       void resources.effects.prime();
@@ -87,6 +95,7 @@ export default function useAmbientSoundtrack(showToast) {
       const resources = audio.current;
       if (resources) {
         resources.gain.gain.setTargetAtTime(0, resources.context.currentTime, 0.12);
+        resources.audible = false;
         resources.paper.silence();
         resources.effects.silence();
       }
@@ -96,13 +105,13 @@ export default function useAmbientSoundtrack(showToast) {
 
   const setPaperMotion = useCallback((previousProgress, progress) => {
     const resources = audio.current;
-    if (state.current.muted || state.current.loading || resources?.context.state !== 'running') return;
+    if (state.current.muted || resources?.context.state !== 'running') return;
     resources.paper.setMotion(previousProgress, progress);
   }, []);
 
   const playEffect = useCallback(kind => {
     const resources = audio.current;
-    if (state.current.muted || state.current.loading || resources?.context.state !== 'running') return;
+    if (state.current.muted || resources?.context.state !== 'running') return;
     resources.effects.play(kind);
   }, []);
 
