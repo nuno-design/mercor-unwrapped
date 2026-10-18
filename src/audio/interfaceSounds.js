@@ -6,7 +6,7 @@ export function createInterfaceSounds(context, destination) {
   const clips = {
     pen: { url: penClickUrl, volume: .065, cooldown: .08 },
     // The source whoosh is already soft; keep its short sweep audible over music.
-    card: { url: cardFlipUrl, volume: .32, cooldown: .09 },
+    card: { url: cardFlipUrl, volume: .64, cooldown: .09 },
   };
   const voices = new Set();
   let disposed = false;
