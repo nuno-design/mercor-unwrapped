@@ -75,7 +75,7 @@ class Builder:
             for loop in p['contours']:
                 for v in loop:v[1]+=self.pad
         self.fills={p['index']:p for p in self.primitives if p['type']=='fill'}
-        self.parts={};self.mapping={};self.buckets={};self.skips=set();self.cuts={};self.analytic={}
+        self.parts={};self.mapping={};self.surface_names={};self.buckets={};self.skips=set();self.cuts={};self.analytic={}
         bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
         bpy.ops.object.empty_add(type='PLAIN_AXES');self.root=bpy.context.object;self.root.name='Mercor '+key;self.root.scale=(.01,)*3
         self.materials=[]
@@ -192,7 +192,7 @@ class Builder:
             i=p['index']
             if i in self.skips:continue
             surface=self.mapping.get(i,('z',0,'Ground'))
-            name=surface[2] if isinstance(surface,tuple) else ('Housing' if isinstance(surface,list) else surface)
+            name=self.surface_names.get(i,surface[2] if isinstance(surface,tuple) else ('Housing' if isinstance(surface,list) else surface))
             # Tiny camera-direction offsets avoid z fighting without altering
             # the source silhouette, even for superimposed gradient fills.
             offset=VIEW*(.006*sequence+.02)
@@ -323,7 +323,24 @@ def activity(b):
     for face in [37,39,41]:b.solid('Window button '+str(face),face,'y',14,(0,11,0),[face-1,face])
     b.flat([0,1],'z',-.5,'Ground');b.flat([2,3,4],'y',25,'Back details')
 
-FUNCTIONS={'community-briefcase':community,'community':work,'referrals':referrals,'project':project,'growth':growth,'work':work,'work-activity':activity}
+def domain_expert(b):
+    b.solid('Board foot',5,'z',18,(0,0,-18),[3,4,5,6],render=False)
+    b.corner('Board foot',284.11,395.1,18)
+    b.solid('Board support',8,'y',29,(0,10,0),[8,9])
+    b.solid('Presentation board',12,'y',25,(0,20.6,0),[10,11,12,13])
+    b.flat([14,15,16,17],'y',24.8,'Lettering shadows')
+    # The compound highlight spans all four strips. Keep their painted layers
+    # together on the raised board plane, retaining the source painter order.
+    b.flat(range(18,32),'y',17.4,'Raised lettering')
+    head=b.solid('Expert head',36,'y',-37,(0,24,0),[36],(.58,.56,.96,1))
+    body=b.solid('Expert body',37,'y',-37,(0,24,0),[37],(.58,.56,.96,1))
+    b.assign([34,35],[head,body])
+    b.surface_names.update({34:'Expert figure',35:'Expert figure'})
+    b.flat([38,39],'y',-37.01,'Expert outlines')
+    b.flat([0,1,2,32,33],'z',-.5,'Ground')
+    b.flat([7],'z',18.1,'Support shadow')
+
+FUNCTIONS={'community-briefcase':community,'community':work,'referrals':referrals,'project':project,'growth':growth,'work':work,'work-activity':activity,'domain-expert':domain_expert}
 args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else list(FUNCTIONS)
 for key in args:
     b=Builder(key);FUNCTIONS[key](b);b.build()

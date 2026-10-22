@@ -2,7 +2,7 @@
   <!-- Figma AaTcQv1cJxejKOGVAzpkx7 / 5242:164350. Artwork only; the flipping card supplies its shadow. -->
   <g>
     <g clip-path="url(#clip0_5242_164350)">
-      <rect x="26.5" y="18.5" width="561" height="709" rx="20" fill="white" />
+      <rect x="26.5" y="18.5" width="561" height="709" rx="16" fill="white" />
       <path d="M21.5 18.5H592.5V727.5H21.5V18.5Z" fill="white" />
       <path d="M21.5 18.5H592.5V727.5H21.5V18.5Z" fill="url(#paint0_radial_5242_164350)" />
       <g style="mix-blend-mode:color-dodge">
@@ -43,7 +43,7 @@
         <path fill-rule="evenodd" clip-rule="evenodd" d="M287.154 414.15C296.875 421.278 309.057 427.759 325.777 421.927C342.496 416.094 348.458 403.134 350.402 399.116C352.347 395.098 368.677 360.753 368.677 360.753C368.677 360.753 370.309 326.721 362.5 309.004C358.736 300.462 353.372 295.443 347.795 292.574C346.944 293.428 346.108 294.347 345.291 295.342C345.291 295.342 341.701 299.603 338.969 306.958C336.237 314.312 313.578 372.271 313.578 372.271C308.817 394.157 287.155 414.149 287.155 414.149L287.154 414.15Z" stroke="white" stroke-opacity="0.82" stroke-width="0.754635" />
       </g>
     </g>
-    <rect x="26.5" y="18.5" width="561" height="709" rx="20" stroke="#E5E7EB" />
+    <rect x="26.5" y="18.5" width="561" height="709" rx="16" stroke="#E5E7EB" />
   </g>
   <defs>
     <radialGradient id="paint0_radial_5242_164350" cx="0" cy="0" r="1" gradientTransform="matrix(0.178615 709 -2449.51 -101.455 378.821 18.5)" gradientUnits="userSpaceOnUse">
@@ -68,7 +68,7 @@
       <stop offset="1" stop-color="white" />
     </linearGradient>
     <clipPath id="clip0_5242_164350">
-      <rect x="26.5" y="18.5" width="561" height="709" rx="20" fill="white" />
+      <rect x="26.5" y="18.5" width="561" height="709" rx="16" fill="white" />
     </clipPath>
   </defs>
 </svg>

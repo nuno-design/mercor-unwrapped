@@ -6,6 +6,7 @@ import referralsUrl from '../../assets/models/mercor-referrals.glb?url';
 import community_briefcaseUrl from '../../assets/models/mercor-community-briefcase.glb?url';
 import reachUrl from '../../assets/models/mercor-community.glb?url';
 import growthUrl from '../../assets/models/mercor-growth.glb?url';
+import domainExpertUrl from '../../assets/models/mercor-domain-expert.glb?url';
 
 const models = {
   'work-activity': { modelUrl: workActivityUrl },
@@ -16,6 +17,7 @@ const models = {
   'community-briefcase': { modelUrl: community_briefcaseUrl },
   'community': { modelUrl: reachUrl },
   'growth': { modelUrl: growthUrl },
+  'domain-expert': { modelUrl: domainExpertUrl },
 };
 
 export const illustrationModels = Object.fromEntries(Object.entries(models).map(([kind, config]) => [kind, { ...config, kind }]));
@@ -29,4 +31,5 @@ export const illustrationLabels = {
   'community': 'Laptop and cursor',
   'community-briefcase': 'Briefcase',
   'growth': 'Growth and achievement',
+  'domain-expert': 'Domain expert and presentation board',
 };

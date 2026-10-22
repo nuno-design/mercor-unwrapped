@@ -34,6 +34,7 @@ export function createLetterScene(host, letter, mount, onFoldMotion) {
     cover?.classList.remove('cover-parallax');
     cover?.style.removeProperty('--cover-scroll-height');
     heading?.style.removeProperty('transform');
+    heading?.style.removeProperty('opacity');
     host.style.removeProperty('transform');
     delete host.dataset.scrollPhase;
   };
@@ -172,6 +173,10 @@ export function createLetterScene(host, letter, mount, onFoldMotion) {
         - (layout.startTop - layout.readingTop) * rise - layout.readingPan * reading;
       host.style.transform = `translate3d(0, ${letterY}px, 0)`;
       heading.style.transform = `translate3d(0, ${pin - layout.titleLift * rise}px, 0)`;
+      // Let the title recede as the letter arrives, then clear the background
+      // before reading. Using scroll progress also restores it on the way up.
+      const titleFade = ease((elapsed - layout.travel * 0.15) / (layout.travel * 0.85 + layout.opening * 0.65));
+      heading.style.opacity = String(1 - titleFade);
       target = clamp((elapsed - layout.travel) / layout.opening);
       const phase = elapsed < layout.travel ? 'travel'
         : elapsed < layout.travel + layout.opening ? 'opening'
