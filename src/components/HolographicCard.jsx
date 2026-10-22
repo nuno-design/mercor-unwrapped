@@ -1,17 +1,16 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { animate, motion, useInView, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
-import { report } from '../report';
 import HolographicFoil from './HolographicFoil';
+import { CardFrontFace } from './CardFront';
 import mercorCardBack from '../../assets/mercor-card-back.svg';
 import './HolographicCard.css';
 
-const number = new Intl.NumberFormat('en-US');
 const clamp = value => Math.max(-1, Math.min(1, value));
 const normalizeAngle = angle => ((angle % 360) + 360) % 360;
 const isBack = angle => Math.round(angle / 180) % 2 !== 0;
 const turnEase = [.22, .72, .22, 1];
 
-export default function HolographicCard({ includeIncome, onFlip }) {
+export default function HolographicCard({ model, onFlip }) {
   const [flipped, setFlipped] = useState(false);
   const [dragging, setDragging] = useState(false);
   const stageRef = useRef(null);
@@ -173,16 +172,8 @@ export default function HolographicCard({ includeIncome, onFlip }) {
     }
   }
 
-  const income = { value: `$${number.format(report.earnings)}`, label: 'Total earnings' };
-  const stats = [
-    { value: number.format(report.hours), label: 'Hours worked', x: 40 },
-    { value: number.format(report.activeWeeks), label: 'Active weeks', x: 185 },
-    { value: number.format(report.contracts), label: 'Contracts', x: 325 },
-  ];
-  const highlights = [...stats, ...(includeIncome ? [income] : [])];
-
   return <div ref={stageRef} className="holo-stage" data-bend="always">
-    <button type="button" className={`holo-card-button${dragging ? ' is-dragging' : ''}`} data-ui-sound="card" aria-label={`Flip your Mercor Wrapped card ${flipped ? 'to your results' : 'to the back'}`} aria-pressed={flipped} aria-describedby={descriptionId}
+    <button type="button" className={`holo-card-button${dragging ? ' is-dragging' : ''}`} data-ui-sound="card" aria-label={`Flip your Mercor Unwrapped card ${flipped ? 'to your results' : 'to the back'}`} aria-pressed={flipped} aria-describedby={descriptionId}
       onPointerDown={startDrag} onPointerUp={finishDrag} onPointerEnter={followPointer} onPointerMove={followPointer} onPointerLeave={resetPointer}
       onPointerCancel={event => finishDrag(event, true)} onLostPointerCapture={event => finishDrag(event, true)} onBlur={resetPointer} onFocus={showFocusFoil}
       onClick={flipCard} onKeyDown={onKeyDown}>
@@ -191,26 +182,9 @@ export default function HolographicCard({ includeIncome, onFlip }) {
         rotateY: reduceMotion || dragging ? 0 : rotateY,
       }}>
         <motion.span className="holo-card-flipper" style={{ rotateY: rotation }}>
-          <span className="holo-face holo-front" aria-hidden={flipped}>
-            <HolographicFoil x={lightX} y={lightY} opacity={reduceMotion ? foil : foilOpacity} />
+          <CardFrontFace model={model} x={lightX} y={lightY} opacity={reduceMotion ? foil : foilOpacity} aria-hidden={flipped}>
             <motion.span className="holo-entrance-shimmer" aria-hidden="true" style={{ x: shimmerX, opacity: entranceGlow }} />
-            <svg className="holo-front-layout" viewBox="0 0 561 709" aria-hidden="true">
-              <text className="holo-front-name" x="40" y="68.2305">{report.name}</text>
-              <text className="holo-front-title">
-                <tspan x="39" y="157.461">Mercor</tspan>
-                <tspan x="39" y="205.461">Unwrapped</tspan>
-                <tspan x="39" y="253.461">{report.year}</tspan>
-              </text>
-              {stats.map(item => <g key={item.label}>
-                <text className="holo-stat-label" x={item.x} y="325.545">{item.label}</text>
-                <text className="holo-stat-value" x={item.x} y="368.096">{item.value}</text>
-              </g>)}
-              {includeIncome && <g className="holo-income">
-                <text className="holo-stat-label" x="40" y="429">{income.label}</text>
-                <text className="holo-stat-value" x="40" y="471">{income.value}</text>
-              </g>}
-            </svg>
-          </span>
+          </CardFrontFace>
 
           <span className="holo-face holo-back" aria-hidden={!flipped}>
             <img className="holo-back-art" src={mercorCardBack} alt="" draggable="false" />
@@ -220,6 +194,6 @@ export default function HolographicCard({ includeIncome, onFlip }) {
         </motion.span>
       </motion.span>
     </button>
-    <span className="sr-only" id={descriptionId} aria-live="polite">{flipped ? 'Mercor logo with circular construction lines.' : `${report.name}’s Mercor Unwrapped ${report.year}. ${highlights.map(item => `${item.value} ${item.label.toLowerCase()}`).join(', ')}.`} Drag left or right to turn. Press Enter, Space, or an arrow key to flip; Escape returns to the front.</span>
+    <span className="sr-only" id={descriptionId} aria-live="polite">{flipped ? 'Mercor logo with circular construction lines.' : model.summary} Drag left or right to turn. Press Enter, Space, or an arrow key to flip; Escape returns to the front.</span>
   </div>;
 }

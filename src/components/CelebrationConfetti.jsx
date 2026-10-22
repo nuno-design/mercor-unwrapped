@@ -6,20 +6,26 @@ import './CelebrationConfetti.css';
 
 export default function CelebrationConfetti({ triggerRef, enabled }) {
   const canvasRef = useRef(null);
-  const hasCelebrated = useRef(false);
   const [active, setActive] = useState(false);
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
-    if (!enabled || reducedMotion || hasCelebrated.current || !triggerRef.current) return;
+    if (!enabled || reducedMotion || !triggerRef.current) return;
+    let armed = true;
     const observer = new IntersectionObserver(entries => {
-      if (!entries.some(entry => entry.isIntersecting && entry.intersectionRatio >= 0.6)) return;
-      hasCelebrated.current = true;
-      observer.disconnect();
-      setActive(true);
+      for (const entry of entries) {
+        // Re-arm only after the heading fully leaves the viewport, so small
+        // scroll movements around the trigger point cannot restart the burst.
+        if (!entry.isIntersecting) {
+          armed = true;
+          setActive(false);
+        } else if (armed && entry.intersectionRatio >= 0.6) {
+          armed = false;
+          setActive(true);
+        }
+      }
     }, {
-      threshold: 0.6,
-      rootMargin: `-${window.innerHeight * 0.08}px 0px -${window.innerHeight * 0.18}px 0px`,
+      threshold: [0, 0.6],
     });
     observer.observe(triggerRef.current);
     return () => observer.disconnect();

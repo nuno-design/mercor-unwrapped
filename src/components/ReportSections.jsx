@@ -1,11 +1,12 @@
-import { motion, useReducedMotion } from 'motion/react';
-import AnimatedNumber from './AnimatedNumber';
 import Reveal from './Reveal';
+import { PenTool, Music2, Mic, Palette, HeartPulse, Stethoscope, Cross, Brain, Utensils, Lightbulb, Dumbbell, BookOpen } from 'lucide-react';
+import AnimatedNumber from './AnimatedNumber';
 import FoldedLetter from './FoldedLetter';
 import HeroTitle from './HeroTitle';
 import PiggyBank from './PiggyBank';
 import Illustration3D from './Illustration3D';
-import { report } from '../report';
+import RankPrivacyControl from './RankPrivacyControl';
+import { getChapterRows } from '../report';
 import earningsArt from '../../assets/art-earnings.svg';
 import workArt from '../../assets/art-work-activity.svg';
 import projectArt from '../../assets/art-project.svg';
@@ -13,158 +14,125 @@ import referralArt from '../../assets/art-referrals.svg';
 import communityArt from '../../assets/art-community-briefcase.svg';
 import reachArt from '../../assets/art-community.svg';
 import growthArt from '../../assets/art-growth.svg';
-import novaBadgeArt from '../../assets/badge-nova.svg';
-import multimediaBadgeArt from '../../assets/badge-multimedia.svg';
-import rubricBadgeArt from '../../assets/badge-rubric.svg';
-import redTeamBadgeArt from '../../assets/badge-red-team.svg';
+import domainExpertArt from '../../assets/art-domain-expert.svg';
 
-const badgeArtwork = {
-  'Nova Badge': novaBadgeArt,
-  'Multimedia Fluent': multimediaBadgeArt,
-  'Rubric Fellow': rubricBadgeArt,
-  'Red-Teaming Fellow': redTeamBadgeArt,
-};
+const artwork = { 'work-activity': workArt, project: projectArt, referrals: referralArt, 'community-briefcase': communityArt, community: reachArt, growth: growthArt, 'domain-expert': domainExpertArt };
 
-export function Cover({ onFoldMotion }) {
-  return <section className="page-section hero report-cover nav-section" id="intro" data-label={`Mercor Wrapped ${report.year}`} data-tone="dark" data-bend-space>
+export function Cover({ report, onFoldMotion }) {
+  return <section className="page-section hero report-cover nav-section" id="intro" data-label={`Mercor Unwrapped ${report.year}`} data-tone="dark" data-bend-space>
     <div className="hero-content" data-bend="always">
       <HeroTitle year={report.year} />
     </div>
     <FoldedLetter onFoldMotion={onFoldMotion}>
-      <p className="letter-greeting">Hi {report.name.split(' ')[0]},</p>
-      <p>Congratulations on an outstanding year with Mercor! Your dedication and hard work have not gone unnoticed, and we are truly grateful for the skills and passion you bring to our team. It’s your commitment that drives our success and makes our workplace feel like a family.</p>
-      <p>As we look ahead, I encourage you to continue shining and pushing boundaries. Together, we can achieve even greater heights. Thank you for being such an integral part of our journey. Keep up the fantastic work!</p>
+      <p className="letter-greeting">{report.mode === 'personal' ? `Hi ${report.name.split(' ')[0]},` : 'To the Mercor community,'}</p>
+      {report.mode === 'personal' ? <>
+        <p>Congratulations on an outstanding year with Mercor! Your dedication and hard work have not gone unnoticed, and we are truly grateful for the skills and passion you bring to our team. It’s your commitment that drives our success and makes our workplace feel like a family.</p>
+        <p>As we look ahead, I encourage you to continue shining and pushing boundaries. Together, we can achieve even greater heights. Thank you for being such an integral part of our journey. Keep up the fantastic work!</p>
+      </> : <>
+        <p>This year, 140,000+ experts in 140+ countries and regions spent 9.8M+ hours training AI with Mercor. Behind those numbers are people bringing their knowledge, creativity, and care to the work. I’m deeply grateful for what this community has accomplished together.</p>
+        <p>Across fields, time zones, and continents, you showed what human expertise can make possible. Thank you for the dedication you bring to your work and for being part of Mercor’s journey. As we look ahead, I’m excited for what we’ll build together next.</p>
+      </>}
       <p className="letter-signature"><strong>Brendan Foody</strong>CEO, Mercor</p>
     </FoldedLetter>
   </section>;
 }
 
-function Story({ id, label, title, artwork, visual, children, support, className = '' }) {
-  return <section className={`page-section report-section nav-section ${className}`} id={id} data-label={label} data-tone="light" aria-labelledby={`${id}-title`} data-bend-space>
-    <div className="report-inner story-grid" data-bend="row" data-bend-space>
-      <Reveal className="story-copy" data-bend="cell">
-        <h2 className="story-title" id={`${id}-title`}>{title}</h2>
-        {children}
-      </Reveal>
-      <Reveal className="story-visual" data-bend="cell" aria-hidden={visual ? undefined : true} delay={0.1}>
-        {visual ?? <img className="artwork story-art" src={artwork} width="520" height="520" alt="" />}
-      </Reveal>
-      <Reveal className="story-support" data-bend="cell" delay={0.15}>{support}</Reveal>
-    </div>
-  </section>;
+function HoursChart({ card }) {
+  const maximum = Math.max(...card.monthlyHours);
+  return <div className="hours-chart" role="img" aria-label={`Monthly hours: ${card.monthlyHours.map((hours, index) => `${new Date(2026, index, 1).toLocaleString('en', { month: 'short' })} ${hours}`).join(', ')}. The busiest month is highlighted.`}>
+    {card.monthlyHours.map((hours, index) => <span key={index} className={index === card.monthIndex ? 'is-peak' : ''} style={{ '--height': `${Math.max(2, hours / maximum * 100)}%` }} title={`${hours} hours`} />)}
+  </div>;
 }
 
-function Distribution({ items, label }) {
-  return <ul className="distribution" aria-label={label}>
-    {items.map(item => <li key={item.name}>
-      <span className="distribution-label">
-        {item.flag && <span className="distribution-flag" aria-hidden="true">{item.flag}</span>}
-        {item.name}
-      </span><strong>{item.percent}%</strong>
-      <span className="distribution-track" aria-hidden="true"><span className="distribution-fill" style={{ '--amount': `${item.percent}%` }} /></span>
+// Standalone sentences belong in share summaries. On the page, the large
+// value already supplies the number, so pair it with its complementary caption.
+function metricCaption(item) {
+  if (item.id === 'persona') return item.text;
+  return item.meaning ? `${item.caption}. ${item.meaning}` : item.caption;
+}
+
+function ReportFacts({ cards, className = '' }) {
+  if (!cards.length) return null;
+  return <ul className={`report-facts ${className}`}>
+    {cards.map(item => <li key={item.id} data-stat={item.id}>
+      <strong className="support-value">{item.value}</strong>
+      <p>{metricCaption(item)}</p>
+      {item.monthlyHours && <HoursChart card={item} />}
     </li>)}
   </ul>;
 }
 
-function SupportNumber({ value, prefix = '', suffix = '' }) {
-  return <AnimatedNumber className="support-value" value={value} prefix={prefix} suffix={suffix} />;
+function ReportRow({ row, section, first, report, onHideEarnerRankChange }) {
+  const [lead, ...remaining] = row.cards;
+  const personalWork = section.id === 'work' && lead.personal;
+  const communityStart = section.id === 'start' && !lead.personal;
+  const copyFacts = personalWork ? remaining.filter(item => item.id === 'persona') : [];
+  const reachCards = communityStart ? remaining.filter(item => ['countries', 'states'].includes(item.id)) : [];
+  const reachFacts = reachCards.flatMap(item => [item, ...(item.supporting ?? []).map((metric, index) => ({ id: `${item.id}-${index}`, value: metric.value, caption: metric.label }))]);
+  const supportFacts = remaining.filter(item => !copyFacts.includes(item) && !reachCards.includes(item));
+  const supportingMetrics = (lead.supporting ?? []).map((item, index) => ({ id: `${lead.id}-support-${index}`, value: item.value, text: item.label, caption: item.label }));
+  const numeric = lead.value.match(/^([\d,]+(?:\.\d+)?)([KMB](?:\+)?|\+|%|×)?$/);
+  const metricClass = `metric-value report-metric${lead.value.length > 9 ? ' report-metric--long' : ''}`;
+  const Heading = first ? 'h2' : 'h3';
+  const titleId = first ? `${section.id}-title` : `${section.id}-${row.id}-title`;
+  return <div className="report-inner story-grid" data-report-row={row.id} data-bend="row" data-bend-space>
+      <Reveal className="story-copy" data-stat={lead.id} data-bend="cell">
+        <p className="report-eyebrow">{section.label}</p>
+        <Heading className="story-title" id={titleId}>{row.title}</Heading>
+        {numeric ? <AnimatedNumber className={metricClass} value={Number(numeric[1].replaceAll(',', ''))} suffix={numeric[2] || ''} /> : <strong className={metricClass}>{lead.value}</strong>}
+        <p className="metric-caption">{metricCaption(lead)}</p>
+        {lead.monthlyHours && <HoursChart card={lead} />}
+        <ReportFacts cards={copyFacts} className="story-copy-facts" />
+      </Reveal>
+      <Reveal className="story-visual" data-bend="cell" delay={0.1}>
+        {row.model === 'earnings' ? <PiggyBank fallbackSrc={earningsArt} /> : <Illustration3D model={row.model} fallbackSrc={artwork[row.model]} />}
+      </Reveal>
+      <Reveal className="story-support" data-bend="cell" delay={0.15}>
+        <ReportFacts cards={[...supportingMetrics, ...supportFacts]} />
+        {first && section.id === 'rank' && report.hasEarnerRank && <RankPrivacyControl hidden={report.hideEarnerRank} onChange={onHideEarnerRankChange} />}
+      </Reveal>
+      {reachFacts.length > 0 && <Reveal className="community-reach" data-bend="cell" delay={0.15}>
+        <ReportFacts cards={reachFacts} className="community-reach-facts" />
+      </Reveal>}
+    </div>;
 }
 
-export function Earnings() {
-  const reduceMotion = useReducedMotion();
-  return <Story id="earnings" label="Your year in earnings" title="Expertise, rewarded." visual={<PiggyBank fallbackSrc={earningsArt} />} support={<div className="earnings-summary">
-    <h3 className="support-title">{report.bestMonth.name} was<br />your moment.</h3>
-    <SupportNumber value={report.bestMonth.earnings} prefix="$" />
-    <div className="month-chart" aria-hidden="true">
-      <div className="month-bars">
-        {report.monthBars.map((height, index) => <motion.span key={index} style={{ '--bar': height, transformOrigin: 'bottom' }} initial={reduceMotion ? false : { scaleY: 0 }} whileInView={{ scaleY: 1 }} viewport={{ once: true, amount: 0.5 }} transition={{ duration: reduceMotion ? 0 : 0.9, delay: reduceMotion ? 0 : index * 0.035, ease: [0.22, 0.72, 0.22, 1] }} />)}
-      </div>
-      <p className="month-axis"><span>Nov</span></p>
-    </div>
-  </div>}>
-    <AnimatedNumber value={report.earnings} prefix="$" />
-    <p className="metric-caption">Your total earnings from contracts, bonuses and referrals.</p>
-  </Story>;
+const expertiseIcons = {
+  creative: [PenTool, Music2, Mic, Palette],
+  medical: [HeartPulse, Stethoscope, Cross, Brain],
+  specialists: [Utensils, Lightbulb, Dumbbell, BookOpen],
+};
+const expertiseLeadLabels = { creative: 'designers', medical: 'nursing experts', specialists: 'food service experts' };
+
+function ExpertiseStats({ cards }) {
+  return <div className="report-inner headline-expertise" data-bend-space>
+    <Reveal as="dl" className="expertise-stats" aria-label="Fields of expertise in the Mercor community" data-bend="row">
+      {cards.flatMap(item => [{ value: item.value, label: expertiseLeadLabels[item.id] }, ...item.supporting].map((metric, index) => {
+        const Icon = expertiseIcons[item.id][index];
+        return <div key={`${item.id}-${index}`} className="expertise-stat" data-bend="cell">
+          <dt><Icon aria-hidden="true" strokeWidth={1.6} />{metric.label}</dt>
+          <dd>{metric.value}</dd>
+        </div>;
+      }))}
+    </Reveal>
+  </div>;
 }
 
-export function Work() {
-  return <Story id="work" label="Time well spent" title="You showed up." visual={<Illustration3D model="work-activity" fallbackSrc={workArt} />} support={<>
-    <h3 className="support-title">Consistency<br />looks good on you.</h3>
-    <div className="support-metrics support-metrics--stacked">
-      <div><SupportNumber value={report.activeWeeks} /><p>active weeks</p></div>
-      <div><SupportNumber value={report.contracts} /><p>contracts</p></div>
-    </div>
-    {report.contractEarnings != null && <div className="support-divider"><SupportNumber value={report.contractEarnings} prefix="$" /><p className="support-copy">From your contracts</p></div>}
-  </>}>
-    <AnimatedNumber value={report.hours} suffix=" hrs" />
-    <p className="metric-caption">Contributed across your contracts.</p>
-  </Story>;
+function YearStats({ metrics }) {
+  return <div className="report-inner headline-year" data-bend-space>
+    <Reveal as="dl" className="year-stats" aria-label="Mercor’s 2026 in numbers" data-bend="row">
+      {metrics.map(item => <div key={item.id} className="year-stat" data-bend="cell">
+        <dt>{metricCaption(item)}</dt>
+        <dd>{item.value}</dd>
+      </div>)}
+    </Reveal>
+  </div>;
 }
 
-export function ProjectAndReferrals() {
-  return <>
-    <Story id="project" label="Your expertise at work" title="Your biggest contribution." visual={<Illustration3D model="project" fallbackSrc={projectArt} />} support={<>
-      <h3 className="support-title">A skill set<br />worth celebrating.</h3>
-      <ul className="badge-list" aria-label="Earned badges">
-        {report.badges.map(badge => <li key={badge}>
-          <span>{badge}</span>
-          <span className="badge-mark" aria-hidden="true">
-            {badgeArtwork[badge] && <img src={badgeArtwork[badge]} width="40" height="40" alt="" />}
-          </span>
-        </li>)}
-      </ul>
-    </>}>
-      <strong className="metric-value metric-word">{report.project}</strong>
-    </Story>
-    <Story id="referrals" label="Your ripple effect" title="You opened doors." visual={<Illustration3D model="referrals" fallbackSrc={referralArt} />} support={<>
-      <SupportNumber value={report.referrals} />
-      <p className="support-copy support-spaced">Hired</p>
-      <div className="support-divider">
-        <SupportNumber value={report.referralBonus} prefix="$" />
-        <p className="support-copy">Referral bonuses.</p>
-      </div>
-    </>}>
-      <AnimatedNumber value={report.friendsReferred} />
-      <p className="metric-caption">Friends referred.</p>
-    </Story>
-    <Story id="network" label="Connections without borders" title="Your reach went further." visual={<Illustration3D model="community" fallbackSrc={reachArt} />} className="network-section" support={<>
-      <h3 className="support-title"><span className="heading-number">{report.expertiseAreas.length}</span> areas of expertise.</h3>
-      <Distribution items={report.expertiseAreas} label="Expertise areas of your referrals" />
-    </>}>
-      <AnimatedNumber value={report.referralCountries.length} />
-      <p className="metric-caption">Countries connected by your referrals.</p>
-      <ul className="country-pills" aria-label="Countries your referrals came from">
-        {report.referralCountries.map(country => <li key={country.name}>
-          <span className="country-flag" aria-hidden="true">{country.flag}</span>
-          <span>{country.name}</span>
-        </li>)}
-      </ul>
-    </Story>
-  </>;
-}
-
-export function CommunityAndBenchmarks() {
-  return <>
-    <Story id="community" label="Part of something bigger" title="A world of expertise." visual={<Illustration3D model="community-briefcase" fallbackSrc={communityArt} />} support={<>
-      <SupportNumber value={report.community.weeklyContracts / 1000} suffix="k" />
-      <p className="support-copy support-spaced">Contracts every week.</p>
-      <div className="support-divider">
-        <SupportNumber value={report.community.skipInterviewsPercent} suffix="%" />
-        <p className="support-copy">Skip interviews.</p>
-      </div>
-    </>}>
-      <AnimatedNumber value={report.community.countries} />
-      <p className="metric-caption">Countries with experts working on Mercor.</p>
-    </Story>
-    <Story id="benchmarks" label="A glimpse of what's possible" title="Keep looking ahead." visual={<Illustration3D model="growth" fallbackSrc={growthArt} />} support={<>
-      <h3 className="support-title">Your next chapter<br />is yours to write.</h3>
-      <div className="support-metrics support-metrics--stacked benchmark-metrics">
-        <div><SupportNumber value={report.benchmarks.hourlyRate} prefix="$" /><p>community rate / hour</p></div>
-        <div><SupportNumber value={report.benchmarks.referrals / 1000} prefix="$" suffix="k" /><p>community referral earnings</p></div>
-      </div>
-    </>}>
-      <AnimatedNumber value={report.benchmarks.work / 1000} prefix="$" suffix="k" />
-      <p className="metric-caption">From work, for Mercor's top 20% last quarter.</p>
-    </Story>
-  </>;
+export function ReportChapter({ section, report, onHideEarnerRankChange }) {
+  return <section className={`page-section report-section nav-section${section.expertise || section.yearMetrics ? ' report-section--with-expertise' : ''}`} id={section.id} data-label={section.label} data-tone="light" aria-labelledby={`${section.id}-title`} data-bend-space>
+    {getChapterRows(section).map((row, index) => <ReportRow key={row.id} row={row} section={section} first={index === 0} report={report} onHideEarnerRankChange={onHideEarnerRankChange} />)}
+    {section.expertise && <ExpertiseStats cards={section.expertise} />}
+    {section.yearMetrics && <YearStats metrics={section.yearMetrics} />}
+  </section>;
 }

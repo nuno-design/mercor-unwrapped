@@ -3,7 +3,7 @@ import { useReducedMotion } from 'motion/react';
 import Lenis from 'lenis';
 import { publishScrollFrame } from '../animation/scrollFrame';
 
-export default function useReportNavigation(reportRef) {
+export default function useReportNavigation(reportRef, contentKey) {
   const reduceMotion = useReducedMotion();
   const lenis = useRef(null);
   const activeIndex = useRef(0);
@@ -97,7 +97,7 @@ export default function useReportNavigation(reportRef) {
       window.removeEventListener('hashchange', onHistory);
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, [reportRef, scrollToSection]);
+  }, [reportRef, scrollToSection, contentKey]);
 
   return { activeSection, activeSectionId, scrollToSection };
 }

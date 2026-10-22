@@ -8,6 +8,23 @@ import { ShapeGeometry, Matrix3, Vector3, Color, SRGBColorSpace } from 'three';
 globalThis.DOMParser = class {
   parseFromString(source, type) {
     const doc = new XMLParser().parseFromString(source, type);
+    // Figma exports shared contours as <use> elements. Expand them in place so
+    // SVGLoader sees the painted instance, rather than a path inside <defs>.
+    const references = new Map(Array.from(doc.getElementsByTagName('*')).filter(node => node.hasAttribute('id')).map(node => [node.getAttribute('id'), node]));
+    const instances = Array.from(doc.getElementsByTagName('use'));
+    for (const instance of instances) {
+      const href = instance.getAttribute('xlink:href') || instance.getAttribute('href');
+      const original = references.get(href?.slice(1));
+      if (!original) continue;
+      const expanded = original.cloneNode(true);
+      expanded.removeAttribute('id');
+      for (const attribute of Array.from(instance.attributes)) {
+        if (!['xlink:href', 'href'].includes(attribute.name)) expanded.setAttribute(attribute.name, attribute.value);
+      }
+      instance.parentNode.replaceChild(expanded, instance);
+    }
+    // Masks only clip the source's contour strokes; they are not model parts.
+    if (instances.length) for (const mask of Array.from(doc.getElementsByTagName('mask'))) mask.parentNode.removeChild(mask);
     const visit = node => {
       node.querySelectorAll = query => {
         const tags = query.split(',').map(s => s.trim());
@@ -19,7 +36,7 @@ globalThis.DOMParser = class {
     return doc;
   }
 };
-const keys=process.argv.slice(2).length ? process.argv.slice(2) : ['work','work-activity','project','referrals','community-briefcase','community','growth'];
+const keys=process.argv.slice(2).length ? process.argv.slice(2) : ['work','work-activity','project','referrals','community-briefcase','community','growth','domain-expert'];
 const colorCache=new Map();
 function color(c) {
   if (!colorCache.has(c)) {const rgb=new Color().setStyle(c).getRGB(new Color(),SRGBColorSpace);colorCache.set(c,[rgb.r,rgb.g,rgb.b]);}
@@ -123,6 +140,9 @@ for(const key of keys) {
   const primitives=[],summary=[];
   paths.forEach((path,index)=>{
     const node=path.userData.node,style=path.userData.style;
+    // Figma's doubled contour strokes are clipped to one side by a mask.
+    // Preserve their visible width when those masks become solid surfaces.
+    if (node.hasAttribute('mask') && style.strokeWidth) style.strokeWidth *= .5;
     for(let el=node.parentNode;el?.nodeType===1;el=el.parentNode)if(['mask','clipPath','defs'].includes(el.nodeName))return;
     let opacity=1,blur=0,multiply=false;
     for(let el=node;el?.nodeType===1;el=el.parentNode){

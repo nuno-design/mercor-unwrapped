@@ -53,6 +53,9 @@ export function bindIllustrationMechanisms(model, kind) {
       g.rotation.y = turn * Math.PI * 2;
       g.rotation.z = s * v.x * .025;
     });
+  } else if (kind === 'domain-expert') {
+    actor('expert', n => n.startsWith('Expert '), (g, s, v) => { g.position.y += s * 7 - v.tap * 2; });
+    actor('lettering', n => n.startsWith('Raised lettering'), (g, s, v) => { g.position.z += s * 8 + v.tap * 3; });
   } else if (kind === 'work-activity') {
     actor('raised chart', n => /^(Raised area chart|Activity bar |Housing painted)/.test(n), (g, s) => { g.position.z += s * 12; });
     for (const [i, id] of [37, 39, 41].entries()) {

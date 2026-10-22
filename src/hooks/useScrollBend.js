@@ -11,7 +11,7 @@ function documentTop(element) {
   return top;
 }
 
-export default function useScrollBend(reportRef) {
+export default function useScrollBend(reportRef, contentKey) {
   const reducedMotion = useReducedMotion();
 
   useLayoutEffect(() => {
@@ -89,5 +89,5 @@ export default function useScrollBend(reportRef) {
       });
       containers.forEach(element => element.style.removeProperty('--bend-eye'));
     };
-  }, [reportRef, reducedMotion]);
+  }, [reportRef, reducedMotion, contentKey]);
 }

@@ -9,13 +9,13 @@
   isolation: isolate;
   /* Follow the rendered paper's alpha, including the swinging folds. Keep one
      constant filter so scrolling never changes the blur radius or strength. */
-  filter: drop-shadow(0 16px 18px rgb(20 12 80 / .24));
+  filter: drop-shadow(0 16px 18px rgb(0 0 0 / .24));
 }
 .hero.report-cover.cover-parallax {
   height: var(--cover-scroll-height);
 }
 .report-cover.cover-parallax .hero-content {
-  will-change: transform;
+  will-change: transform, opacity;
 }
 .cover-parallax .folded-letter { will-change: transform; }
 .folded-letter .letter-card {
@@ -49,8 +49,8 @@
   inset: 0;
   pointer-events: none;
   background: linear-gradient(to bottom,
-    transparent 33.1%, rgba(65, 54, 35, .045) 33.33%, rgba(255,255,255,.5) 33.6%, transparent 34%,
-    transparent 66.4%, rgba(65, 54, 35, .045) 66.66%, rgba(255,255,255,.5) 66.9%, transparent 67.2%);
+    transparent 33.1%, rgba(0, 0, 0, .045) 33.33%, rgba(255,255,255,.5) 33.6%, transparent 34%,
+    transparent 66.4%, rgba(0, 0, 0, .045) 66.66%, rgba(255,255,255,.5) 66.9%, transparent 67.2%);
 }
 @media (max-width: 760px) {
   .folded-letter { top: 440px; }

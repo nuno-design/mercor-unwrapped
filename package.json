@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --host localhost",
     "build": "vite build",
-    "preview": "vite preview --host localhost"
+    "preview": "vite preview --host localhost",
+    "test": "node --test src/report.test.js src/animation/scrollBend.test.js"
   },
   "dependencies": {
     "html-to-image": "^1.11.13",
