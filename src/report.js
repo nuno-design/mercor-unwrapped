@@ -202,6 +202,7 @@ export function buildShareModel(report) {
     card('experts', '140,000+ experts trained AI with Mercor in 2026.', '140,000+', 'experts training AI'),
     card('reach', 'Experts in 140+ countries and regions.', '140+', 'countries and regions'),
     card('hours', '9.8M+ hours training AI with Mercor.', '9.8M+', 'hours training AI'),
+    ...(report.mode === 'mercor' ? [universalCards().start.find(item => item.id === 'first-year')] : []),
   ];
   const title = `${report.mode === 'personal' ? 'My' : 'Our'} Mercor Unwrapped ${YEAR}`;
   const shareText = highlights.map(item => {

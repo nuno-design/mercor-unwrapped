@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import { useMotionValue } from 'motion/react';
+import { YEAR } from '../report';
 import HolographicFoil from './HolographicFoil';
 import briefcaseArt from '../../assets/mercor-card-briefcase.svg';
 import './CardFront.css';
@@ -9,11 +10,12 @@ export const CARD_HEIGHT = 709;
 
 const cardLabels = {
   experts: 'Experts', reach: 'Countries', hours: 'Hours training AI',
+  'first-year': `New Experts (${YEAR})`,
   streak: 'Consistency', 'multiple-certifications': 'Mercor certifications',
   certification: 'Certification', academy: 'Mercor Academy',
   'personal-vouches': 'People vouched for', started: 'Your start', 'earner-rank': 'Earner rank',
 };
-const columns = [{ x: 40, width: 130 }, { x: 185, width: 125 }, { x: 325, width: 196 }];
+const columns = [{ x: 40, width: 228 }, { x: 293, width: 228 }];
 const personalColumns = [{ x: 40, width: 265 }, { x: 325, width: 196 }];
 
 function CardStat({ item, x, labelY, valueY, width }) {
@@ -43,9 +45,9 @@ export function CardFrontFace({ model, x, y, opacity, children, ref, ...props })
   const restingX = useMotionValue(0);
   const restingY = useMotionValue(0);
   const restingOpacity = useMotionValue(0);
-  const hasEarnerRank = model.highlights.some(item => item.id === 'earner-rank');
+  const hasFullSecondRow = model.highlights.length >= 4;
   return <span ref={ref} className="holo-face holo-front" {...props}>
-    <img className={`holo-front-illustration${hasEarnerRank ? ' holo-front-illustration--lowered' : ''}`} src={briefcaseArt} alt="" aria-hidden="true" />
+    <img className={`holo-front-illustration${hasFullSecondRow ? ' holo-front-illustration--lowered' : ''}`} src={briefcaseArt} alt="" aria-hidden="true" />
     <HolographicFoil x={x ?? restingX} y={y ?? restingY} opacity={opacity ?? restingOpacity} />
     {children}
     <CardFront model={model} />
@@ -54,6 +56,9 @@ export function CardFrontFace({ model, x, y, opacity, children, ref, ...props })
 
 export default function CardFront({ model }) {
   const statColumns = model.mode === 'personal' ? personalColumns : columns;
+  const highlights = model.mode === 'mercor'
+    ? ['experts', 'hours', 'first-year', 'reach'].map(id => model.highlights.find(item => item.id === id)).filter(Boolean)
+    : model.highlights;
   return <svg className="holo-front-layout" xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${CARD_WIDTH} ${CARD_HEIGHT}`} width={CARD_WIDTH} height={CARD_HEIGHT} aria-hidden="true">
     <text className={`holo-front-name${model.mode === 'mercor' ? ' holo-front-name--overline' : ''}`} x="40" y="68.2305">{model.name}</text>
     <text className="holo-front-title">
@@ -61,7 +66,7 @@ export default function CardFront({ model }) {
       <tspan x="39" y="205.461">Unwrapped</tspan>
       <tspan x="39" y="253.461">{model.year}</tspan>
     </text>
-    {model.highlights.slice(0, statColumns.length).map((item, index) => <CardStat key={item.id} item={item} {...statColumns[index]} labelY={325.545} valueY={368.096} />)}
-    {model.highlights.slice(statColumns.length).map((item, index) => <CardStat key={item.id} item={item} {...personalColumns[index]} labelY={429} valueY={471} />)}
+    {highlights.slice(0, statColumns.length).map((item, index) => <CardStat key={item.id} item={item} {...statColumns[index]} labelY={325.545} valueY={368.096} />)}
+    {highlights.slice(statColumns.length).map((item, index) => <CardStat key={item.id} item={item} {...statColumns[index]} labelY={429} valueY={471} />)}
   </svg>;
 }
